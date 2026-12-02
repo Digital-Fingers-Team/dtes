@@ -1158,6 +1158,49 @@
     <div id="book-tooltip" class="book-tooltip"></div>
 
     <!-- نافذة السبورة السوداء المطلوبة عند الضغط على السبورة -->
+    
+    <!-- نافذة إدخال / تحديث المستوى الدراسي للطالب (للمعلم والمدير فقط) -->
+    <div id="dt-level-modal" style="position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(6px);z-index:2800;display:none;align-items:center;justify-content:center;padding:16px;direction:rtl;">
+        <div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(56,189,248,0.4);border-radius:16px;width:480px;max-width:95vw;padding:20px 22px;font-family:'Cairo','Segoe UI',sans-serif;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3 id="dt-lv-title" style="margin:0;color:#38bdf8;font-size:16px;">📝 إدخال / تحديث المستوى الدراسي</h3>
+                <button id="dt-lv-close" style="background:none;border:none;color:#cbd5e1;font-size:20px;cursor:pointer;">&times;</button>
+            </div>
+            <input type="hidden" id="dt-lv-skey">
+            <input type="hidden" id="dt-lv-sname">
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                <label>المستوى الدراسي الحالي
+                    <select id="dt-lv-level" style="width:100%;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                        <option value="ممتاز">ممتاز</option>
+                        <option value="جيد جدًا">جيد جدًا</option>
+                        <option value="جيد">جيد</option>
+                        <option value="مقبول">مقبول</option>
+                        <option value="بحاجة لدعم إضافي">بحاجة لدعم إضافي</option>
+                    </select>
+                </label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <label>درجة الأداء (0 - 100)
+                        <input id="dt-lv-perf" type="number" min="0" max="100" placeholder="مثال: 88" style="width:100%;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;">
+                    </label>
+                    <label>نسبة التقدم (0 - 100%)
+                        <input id="dt-lv-prog" type="number" min="0" max="100" placeholder="مثال: 90" style="width:100%;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;">
+                    </label>
+                </div>
+                <label>التقييم / الدرجة
+                    <input id="dt-lv-grade" type="text" placeholder="مثال: A أو 18/20" style="width:100%;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;">
+                </label>
+                <label>ملاحظات المعلم
+                    <textarea id="dt-lv-notes" rows="3" placeholder="اكتب ملاحظاتك التربوية حول أداء الطالب..." style="width:100%;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;"></textarea>
+                </label>
+                <div id="dt-lv-history-preview" style="font-size:11.5px;color:#94a3b8;background:#1e293b;padding:8px;border-radius:8px;"></div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button id="dt-lv-save" class="iot-btn iot-btn-wifi" style="padding:10px;">💾 حفظ وتحديث في كل المنصة</button>
+                    <button id="dt-lv-cancel" class="iot-btn iot-btn-muted" style="padding:10px;">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="black-board-modal" class="black-board-modal">
         <div class="black-board-box">
             <div class="black-board-spinner"></div>
@@ -1227,6 +1270,7 @@
 
         <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
     <script src="db.js"></script>
+    <script src="core.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- تضمين مكتبة Three.js -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
@@ -5927,6 +5971,209 @@
             const m = document.getElementById('modal');
             if (m) m.style.display = 'none';
         });
+
+        
+        // =========================================================================
+        // === FINAL MASTER INTEGRATION: LIVE 3D ATTENDANCE, STUDENT LEVEL EDITOR ==
+        // === & UPGRADED DATA-GROUNDED TEACHER AI ASSISTANT                      ==
+        // =========================================================================
+        const dtLiveState = {
+            attendanceMap: {}, // studentKey -> { status: 'present'|'absent'|'late', date }
+            studentLevels: {}, // studentKey -> level record
+            presentCount: 20,
+            absentList: [],
+            lateList: []
+        };
+
+        async function sync3DAttendanceSeats() {
+            const today = new Date().toISOString().slice(0, 10);
+            const map = {};
+            try {
+                if (window.db && window.db.classAttendance) {
+                    const recs = await window.db.classAttendance.where('date').equals(today).toArray();
+                    recs.forEach(r => { map[r.studentKey] = r; });
+                }
+            } catch (e) {}
+            if (Object.keys(map).length === 0) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem('dt_live_attendance_latest') || 'null');
+                    if (cached && cached.map) Object.assign(map, cached.map);
+                } catch (e) {}
+            }
+
+            dtLiveState.attendanceMap = map;
+            dtLiveState.absentList = [];
+            dtLiveState.lateList = [];
+            let present = 0;
+
+            for (let i = 1; i <= 20; i++) {
+                const key = 'student' + i;
+                const rec = map[key];
+                const status = rec ? rec.status : 'present';
+                const mesh = classroom[key];
+                if (mesh) {
+                    // Absent student -> seat appears EMPTY in 3D classroom!
+                    mesh.visible = (status !== 'absent');
+                }
+                const stName = (elementsData[key] && elementsData[key].ar && elementsData[key].ar.name) || key;
+                if (status === 'absent') {
+                    dtLiveState.absentList.push(stName.trim());
+                } else {
+                    present++;
+                    if (status === 'late') dtLiveState.lateList.push(stName.trim());
+                }
+            }
+            dtLiveState.presentCount = present;
+
+            const attKpi = document.getElementById('attendance-kpi');
+            if (attKpi) attKpi.textContent = `${Math.round((present / 20) * 100)}%`;
+            const presentEl = document.getElementById('students-present-count');
+            if (presentEl) presentEl.textContent = `${present}/20`;
+            if (typeof updateSmartBoardTexture === 'function') updateSmartBoardTexture();
+        }
+
+        async function loadStudentLevelsFromDB() {
+            try {
+                if (window.db && window.db.studentLevels) {
+                    const rows = await window.db.studentLevels.toArray();
+                    dtLiveState.studentLevels = {};
+                    rows.forEach(r => { dtLiveState.studentLevels[r.studentKey] = r; });
+                }
+            } catch (e) {}
+        }
+
+        async function openStudentLevelEditor(studentKey, studentName) {
+            const modal = document.getElementById('dt-level-modal');
+            if (!modal) return;
+            document.getElementById('dt-lv-skey').value = studentKey;
+            document.getElementById('dt-lv-sname').value = studentName;
+            document.getElementById('dt-lv-title').textContent = `📝 إدخال / تحديث المستوى الدراسي: ${studentName}`;
+
+            const cur = dtLiveState.studentLevels[studentKey];
+            document.getElementById('dt-lv-level').value = (cur && cur.level) || 'جيد جدًا';
+            document.getElementById('dt-lv-perf').value = (cur && cur.performanceScore != null) ? cur.performanceScore : '';
+            document.getElementById('dt-lv-prog').value = (cur && cur.progressScore != null) ? cur.progressScore : '';
+            document.getElementById('dt-lv-grade').value = (cur && cur.grade) || '';
+            document.getElementById('dt-lv-notes').value = (cur && cur.notes) || '';
+
+            let histHtml = 'لا يوجد سجل تعديلات سابق لهذا الطالب.';
+            try {
+                if (window.db && window.db.studentLevelHistory) {
+                    const hist = await window.db.studentLevelHistory.where('studentKey').equals(studentKey).reverse().limit(3).toArray();
+                    if (hist.length) {
+                        histHtml = '<strong>آخر التعديلات:</strong><br>' + hist.map(h =>
+                            `• ${h.level} (أداء: ${h.performanceScore ?? '--'}%) — ${h.updatedBy} في ${new Date(h.timestamp).toLocaleString('ar-EG')}`
+                        ).join('<br>');
+                    }
+                }
+            } catch (e) {}
+            document.getElementById('dt-lv-history-preview').innerHTML = histHtml;
+            modal.style.display = 'flex';
+        }
+
+        // Enhance Student 3D Card to include real saved Level + Attendance + «إدخال / تحديث المستوى الدراسي للطالب» button
+        const _prevShowElFinal = showElementInfo;
+        showElementInfo = function(elementId, elementType) {
+            _prevShowElFinal(elementId, elementType);
+            if (elementType === 'student' && elementsData[elementId]) {
+                const modalBody = document.getElementById('modal-body');
+                if (!modalBody) return;
+                const base = elementsData[elementId].ar || {};
+                const lv = dtLiveState.studentLevels[elementId];
+                const attRec = dtLiveState.attendanceMap[elementId];
+                const attLabel = !attRec ? 'حاضر (افتراضي)' : (attRec.status === 'absent' ? 'غائب' : (attRec.status === 'late' ? 'متأخر' : 'حاضر'));
+                const canEdit = currentUser && (currentUser.type === 'teacher' || currentUser.type === 'admin');
+
+                const extraDiv = document.createElement('div');
+                extraDiv.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;';
+                extraDiv.innerHTML = `
+                    <div class="info-row"><span class="info-label">حالة الحضور اليوم:</span><span class="info-value">${attLabel}</span></div>
+                    <div class="info-row"><span class="info-label">المستوى الدراسي المسجل:</span><span class="info-value">${lv ? `${lv.level} | أداء: ${lv.performanceScore ?? '--'}/100 | تقدم: ${lv.progressScore ?? '--'}%` : 'لم يُسجّل مستوى دراسي بعد'}</span></div>
+                    ${lv && lv.notes ? `<div class="info-row"><span class="info-label">ملاحظات المعلم:</span><span class="info-value">${lv.notes}</span></div>` : ''}
+                    ${canEdit ? `<button id="dt-open-level-editor-btn" style="margin-top:10px;width:100%;background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">📝 إدخال / تحديث المستوى الدراسي للطالب</button>` : ''}
+                `;
+                modalBody.appendChild(extraDiv);
+                const btn = document.getElementById('dt-open-level-editor-btn');
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        openStudentLevelEditor(elementId, (base.name || elementId).trim());
+                    });
+                }
+            }
+        };
+
+        // Upgrade Teacher AI Assistant with real Attendance & real Student Levels (never fabricates missing data!)
+        const _prevAnswerAI = answerTeacherQuestion;
+        answerTeacherQuestion = function(qRaw) {
+            const q = qRaw.trim();
+            if (q.includes('غائب') || q.includes('غياب') || q.includes('حضور') || q.includes('متأخر')) {
+                return `📋 حالة الحضور الفعلية للفصل اليوم:\n` +
+                    `• الحاضرون: ${dtLiveState.presentCount} من 20 طالبًا (${Math.round((dtLiveState.presentCount/20)*100)}%).\n` +
+                    `• الغائبون (${dtLiveState.absentList.length}): ${dtLiveState.absentList.length ? dtLiveState.absentList.join('، ') : 'لا يوجد غياب مسجل اليوم'}.\n` +
+                    `• المتأخرون (${dtLiveState.lateList.length}): ${dtLiveState.lateList.length ? dtLiveState.lateList.join('، ') : 'لا يوجد تأخير مسجل اليوم'}.`;
+            }
+            if (q.includes('مستوى') || q.includes('درجات') || q.includes('تقييم')) {
+                const recorded = Object.values(dtLiveState.studentLevels);
+                if (!recorded.length) {
+                    return `📊 لا توجد مستويات أو درجات فعلية مسجلة من المعلم حتى الآن.\nيمكنك الضغط على أي طالب داخل الفصل التفاعلي ثم اختيار «إدخال / تحديث المستوى الدراسي للطالب» لتسجيل مستواه وتحديث جميع التقارير تلقائيًا.`;
+                }
+                const lines = recorded.slice(0, 8).map(r => `• ${r.studentName}: ${r.level} (أداء: ${r.performanceScore ?? '--'}/100، تقدم: ${r.progressScore ?? '--'}%)`);
+                return `📊 المستويات الدراسية الفعلية المسجلة (${recorded.length} طالبًا):\n` + lines.join('\n');
+            }
+            return _prevAnswerAI(qRaw);
+        };
+
+        // Wire up Level Modal Save + Live Storage Listener + Smart Back Button
+        const _prevInitMaster = init;
+        init = function() {
+            _prevInitMaster();
+            loadStudentLevelsFromDB().then(() => sync3DAttendanceSeats());
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === 'dt_live_attendance_latest') sync3DAttendanceSeats();
+            });
+
+            document.getElementById('dt-lv-close')?.addEventListener('click', () => {
+                document.getElementById('dt-level-modal').style.display = 'none';
+            });
+            document.getElementById('dt-lv-cancel')?.addEventListener('click', () => {
+                document.getElementById('dt-level-modal').style.display = 'none';
+            });
+            document.getElementById('dt-lv-save')?.addEventListener('click', async () => {
+                const skey = document.getElementById('dt-lv-skey').value;
+                const sname = document.getElementById('dt-lv-sname').value;
+                const level = document.getElementById('dt-lv-level').value;
+                const perfRaw = document.getElementById('dt-lv-perf').value;
+                const progRaw = document.getElementById('dt-lv-prog').value;
+                const grade = (document.getElementById('dt-lv-grade').value || '').trim();
+                const notes = (document.getElementById('dt-lv-notes').value || '').trim();
+                const perf = perfRaw !== '' ? Math.max(0, Math.min(100, Number(perfRaw))) : null;
+                const prog = progRaw !== '' ? Math.max(0, Math.min(100, Number(progRaw))) : null;
+                const nowIso = new Date().toISOString();
+                const editorName = (currentUser && currentUser.name) || 'المعلم';
+
+                const record = {
+                    studentKey: skey, studentName: sname, classId: 1,
+                    level, performanceScore: perf, grade, progressScore: prog, notes,
+                    updatedBy: editorName, updatedAt: nowIso
+                };
+                try {
+                    if (window.db && window.db.studentLevels) await window.db.studentLevels.put(record);
+                    if (window.db && window.db.studentLevelHistory) {
+                        await window.db.studentLevelHistory.add(Object.assign({}, record, { timestamp: nowIso }));
+                    }
+                    dtLiveState.studentLevels[skey] = record;
+                    if (perf !== null && elementsData[skey] && elementsData[skey].ar && elementsData[skey].ar.performance) {
+                        elementsData[skey].ar.performance.current = perf;
+                    }
+                    document.getElementById('dt-level-modal').style.display = 'none';
+                    if (typeof updateKPIs === 'function') updateKPIs();
+                    if (window.showToast) window.showToast('success', `تم حفظ المستوى الدراسي للطالب ${sname} وتحديث جميع اللوحات بنجاح!`);
+                    showElementInfo(skey, 'student');
+                } catch (err) {
+                    if (window.showToast) window.showToast('error', 'تعذر حفظ البيانات: ' + err.message);
+                }
+            });
+        };
 
         // بدء التطبيق
         init();

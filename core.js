@@ -174,6 +174,140 @@
   } else {
     initSidebarToggle();
   }
+
+  // =========================================================================
+  // --- SMART NAVIGATION HISTORY & ROLE-AWARE BACK BUTTON (dtSmartBack) ---
+  // =========================================================================
+  (function initSmartNavigation() {
+    const currentFile = (window.location.pathname.split('/').pop() || 'index.html').split('?')[0];
+    const getRoleHome = function() {
+      try {
+        const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!u) return 'login.html';
+        if (u.type === 'admin') return 'admin-dashboard.html';
+        if (u.type === 'teacher') return 'teacher-dashboard.html';
+        if (u.type === 'student') return 'student-dashboard.html';
+        if (u.type === 'parent') return 'parent-dashboard.html';
+      } catch (e) {}
+      return 'login.html';
+    };
+
+    const isAllowedForCurrentRole = function(page) {
+      try {
+        const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!u || !u.type) return true;
+        if (page.startsWith('admin-') && u.type !== 'admin') return false;
+        if (page.startsWith('teacher-') && u.type !== 'teacher' && u.type !== 'admin') return false;
+        if (page.startsWith('student-') && u.type !== 'student' && u.type !== 'admin') return false;
+        if (page.startsWith('parent-') && u.type !== 'parent' && u.type !== 'admin') return false;
+      } catch (e) {}
+      return true;
+    };
+
+    // Push current page onto session navigation stack
+    try {
+      let stack = JSON.parse(sessionStorage.getItem('dt_nav_stack') || '[]');
+      if (!Array.isArray(stack)) stack = [];
+      const fullCurrent = currentFile + (window.location.search || '');
+      if (stack[stack.length - 1] !== fullCurrent && currentFile !== 'login.html') {
+        stack.push(fullCurrent);
+        if (stack.length > 25) stack.shift();
+        sessionStorage.setItem('dt_nav_stack', JSON.stringify(stack));
+      }
+    } catch (e) {}
+
+    window.dtGetRoleHome = getRoleHome;
+    window.dtSmartBack = function() {
+      try {
+        let stack = JSON.parse(sessionStorage.getItem('dt_nav_stack') || '[]');
+        // Remove current page
+        if (stack.length > 0) stack.pop();
+        while (stack.length > 0) {
+          const prev = stack.pop();
+          const prevFile = prev.split('?')[0];
+          if (prevFile && prevFile !== currentFile && prevFile !== 'login.html' && isAllowedForCurrentRole(prevFile)) {
+            sessionStorage.setItem('dt_nav_stack', JSON.stringify(stack));
+            window.location.href = prev;
+            return;
+          }
+        }
+      } catch (e) {}
+      // Fallback: referrer if same origin & allowed, else role dashboard
+      try {
+        if (document.referrer) {
+          const refUrl = new URL(document.referrer);
+          const refFile = refUrl.pathname.split('/').pop();
+          if (refFile && refFile !== currentFile && refFile !== 'login.html' && isAllowedForCurrentRole(refFile)) {
+            window.location.href = refFile + (refUrl.search || '');
+            return;
+          }
+        }
+      } catch (e) {}
+      window.location.href = getRoleHome();
+    };
+
+    // Auto-bind all .back-btn / #back-btn elements on DOM ready
+    const bindBackButtons = function() {
+      document.querySelectorAll('#back-btn, .back-btn').forEach(function(btn) {
+        if (btn.dataset.dtSmartBackBound) return;
+        btn.dataset.dtSmartBackBound = '1';
+        btn.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          window.dtSmartBack();
+        }, true);
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindBackButtons);
+    else bindBackButtons();
+  })();
+
+  // =========================================================================
+  // --- LIVE UNREAD MESSAGES BADGE NEXT TO ALL CHAT/MESSAGES SIDEBAR LINKS ---
+  // =========================================================================
+  async function updateUnreadMessageBadges() {
+    try {
+      if (!window.messagingDB || !window.messagingDB.messages) return;
+      const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!u) return;
+      const myIdentifiers = [u.name, u.username, u.email, u.type].filter(Boolean).map(x => String(x).trim().toLowerCase());
+      const allMsgs = await window.messagingDB.messages.toArray();
+      const unread = allMsgs.filter(m => {
+        if (m.read === true || m.status === 'read') return false;
+        const rec = String(m.receiver || '').trim().toLowerCase();
+        const recRole = String(m.receiverRole || '').trim().toLowerCase();
+        return myIdentifiers.includes(rec) || (u.type && recRole === u.type);
+      }).length;
+
+      document.querySelectorAll('a[href*="-messages.html"]').forEach(link => {
+        let badge = link.querySelector('.dt-unread-badge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'dt-unread-badge';
+          badge.style.cssText = 'display:none;background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:12px;margin-right:auto;margin-left:6px;line-height:1.5;';
+          link.appendChild(badge);
+        }
+        if (unread > 0) {
+          badge.textContent = unread > 99 ? '99+' : String(unread);
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+      });
+    } catch (e) {}
+  }
+
+  window.dtRefreshUnreadBadges = updateUnreadMessageBadges;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUnreadMessageBadges();
+      setInterval(updateUnreadMessageBadges, 4000);
+    });
+  } else {
+    updateUnreadMessageBadges();
+    setInterval(updateUnreadMessageBadges, 4000);
+  }
+
 })();
 
 
