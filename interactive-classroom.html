@@ -2866,8 +2866,19 @@
         }
         // إعداد زر العودة
         function setupBackButton() {
-            document.getElementById('back-btn').addEventListener('click', function() {
-                window.location.href = 'teacher-dashboard.html';
+            const btn = document.getElementById('back-btn');
+            if (!btn) return;
+            btn.addEventListener('click', function(ev) {
+                ev.preventDefault();
+                if (typeof window.dtSmartBack === 'function') {
+                    window.dtSmartBack();
+                } else {
+                    const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+                    if (u && u.type === 'admin') window.location.href = 'admin-dashboard.html';
+                    else if (u && u.type === 'student') window.location.href = 'student-dashboard.html';
+                    else if (u && u.type === 'parent') window.location.href = 'parent-dashboard.html';
+                    else window.location.href = 'teacher-dashboard.html';
+                }
             });
         }
 

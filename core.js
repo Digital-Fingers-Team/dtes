@@ -260,7 +260,108 @@
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindBackButtons);
     else bindBackButtons();
-  })();
+  
+  // =========================================================================
+  // --- 1) TEACHER HEADER IDENTITY ENFORCER: "معلم <المادة المسجل بها>" ONLY ---
+  // =========================================================================
+  function enforceTeacherSubjectHeader() {
+    try {
+      const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!u || u.type !== 'teacher') return;
+
+      const subjectMapAr = {
+        arabic: 'اللغة العربية',
+        english: 'اللغة الإنجليزية',
+        science: 'العلوم',
+        math: 'الرياضيات',
+        history: 'التاريخ'
+      };
+      const subjAr = subjectMapAr[u.subject] || (u.name && u.name.startsWith('معلم') ? u.name.replace(/^معلم\s+/, '') : (u.subject || 'المادة'));
+      const fullLabel = 'معلم ' + subjAr;
+
+      const nameEl = document.getElementById('user-name');
+      const typeEl = document.getElementById('user-type');
+      if (nameEl) nameEl.textContent = fullLabel;
+      if (typeEl) typeEl.textContent = subjAr;
+
+      // Also update any welcome title that still displays a hardcoded personal name
+      document.querySelectorAll('.user-name, #teacher-name').forEach(el => {
+        if (el.textContent && (el.textContent.includes('محمد مصباح') || el.textContent.includes('أ. محمد علي') || el.id === 'user-name')) {
+          el.textContent = fullLabel;
+        }
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // --- 2) DYNAMIC CLASS SELECTORS: HIDE FOR TEACHER WHEN ONLY 1 CLASS EXISTS ---
+  // =========================================================================
+  async function syncGlobalClassSelectors() {
+    try {
+      const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      const isAdmin = u && u.type === 'admin';
+      let classes = [{ id: 1, name: 'الصف الأول - أ' }];
+      if (window.db && window.db.classes) {
+        const dbClasses = await window.db.classes.toArray();
+        if (dbClasses.length > 0) classes = dbClasses;
+      }
+
+      const selectorIds = ['prepClass', 'hw-class', 'submitted-class', 'attendance-class', 'stats-class', 'class-filter'];
+      selectorIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel || sel.tagName !== 'SELECT') return;
+        const prevVal = sel.value;
+        sel.innerHTML = classes.map(c => `<option value="${c.name}" data-class-id="${c.id}">${c.name}</option>`).join('');
+        if (classes.some(c => c.name === prevVal)) sel.value = prevVal;
+        else sel.value = classes[0].name;
+
+        // If only 1 class exists and user is NOT admin, hide the unnecessary class picker container
+        const wrap = sel.closest('.form-group, .filter-group, .class-selector-wrap');
+        if (!isAdmin && classes.length <= 1) {
+          if (wrap) wrap.style.display = 'none';
+          else sel.style.display = 'none';
+        } else {
+          if (wrap) wrap.style.display = '';
+          else sel.style.display = '';
+        }
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // --- 3) UNIFIED STUDENT COUNT SYNC ACROSS ALL DASHBOARDS & SUB-PAGES ---
+  // =========================================================================
+  async function syncUnifiedStudentCount() {
+    try {
+      if (!window.db || !window.db.users) return;
+      const realCount = await window.db.users.where('type').equals('student').count();
+      if (!realCount) return;
+      ['total-students', 'students-count', 'totalStudents', 'stat-students'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(realCount);
+      });
+    } catch (e) {}
+  }
+
+  function runGlobalPlatformEnforcers() {
+    enforceTeacherSubjectHeader();
+    syncGlobalClassSelectors();
+    syncUnifiedStudentCount();
+    // Re-run once after 500ms to override any legacy page inline DOMContentLoaded scripts
+    setTimeout(() => {
+      enforceTeacherSubjectHeader();
+      syncGlobalClassSelectors();
+      syncUnifiedStudentCount();
+    }, 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runGlobalPlatformEnforcers);
+  } else {
+    runGlobalPlatformEnforcers();
+  }
+
+})();
 
   // =========================================================================
   // --- LIVE UNREAD MESSAGES BADGE NEXT TO ALL CHAT/MESSAGES SIDEBAR LINKS ---
