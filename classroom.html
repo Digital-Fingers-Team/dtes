@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الفصل الدراسي التفاعلي ثلاثي الأبعاد</title>
+    <title>الفصل الذكي التفاعلي (التوأم الرقمي) - DT Edu</title>
     <style>
         * {
             margin: 0;
@@ -951,6 +951,9 @@
         }
 
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="rtl">
     <div id="scene-container"></div>
@@ -3069,7 +3072,7 @@
                     content = `
                         <div class="twin-data-row">
                             <span class="twin-data-label">${getTranslatedText('عدد الطلاب الحاضرين:', 'Students Present:')}</span>
-                            <span class="twin-data-value">${digitalTwinData.students[timeMode].attendance}/9</span>
+                            <span class="twin-data-value">${digitalTwinData.students[timeMode].attendance}/20</span>
                         </div>
                         <div class="twin-data-row">
                             <span class="twin-data-label">${getTranslatedText('نسبة الحضور:', 'Attendance Rate:')}</span>
@@ -5800,6 +5803,130 @@
                 a.click();
             });
         };
+
+        
+        // =========================================================================
+        // === SINGLE SOURCE OF TRUTH: ZERO CONFLICTING NUMBERS ACROSS ALL PANELS ==
+        // =========================================================================
+        let activeTwinTab = 'temperature';
+
+        function computeClassAveragesFrom20Students() {
+            let sumEng = 0, sumPerf = 0, count = 0;
+            for (let i = 1; i <= 20; i++) {
+                const st = elementsData['student' + i];
+                if (st && st.ar) {
+                    sumEng += Number(st.ar.engagement || 85);
+                    sumPerf += Number((st.ar.performance && st.ar.performance.current) || 85);
+                    count++;
+                }
+            }
+            return {
+                total: count || 20,
+                avgEngagement: count ? Math.round(sumEng / count) : 88,
+                avgPerformance: count ? Math.round(sumPerf / count) : 88
+            };
+        }
+
+        function computeDynamicComfortIndex() {
+            if (!dtRuntime.connected && !dtRuntime.isSimulationActive) return null;
+            const th = dtRuntime.thresholds;
+            let score = 100;
+            if (iotState.temp != null) {
+                if (iotState.temp > th.tempMax) score -= Math.min(35, (iotState.temp - th.tempMax) * 6);
+                else if (iotState.temp < th.tempMin) score -= Math.min(25, (th.tempMin - iotState.temp) * 5);
+            }
+            if (iotState.ldr != null) {
+                if (iotState.ldr < th.lightMin) score -= Math.min(25, ((th.lightMin - iotState.ldr) / 25));
+                else if (iotState.ldr > th.lightMax) score -= Math.min(20, ((iotState.ldr - th.lightMax) / 25));
+            }
+            if (dtRuntime.noise != null && dtRuntime.noise > th.noiseMax) {
+                score -= Math.min(30, (dtRuntime.noise - th.noiseMax) * 1.5);
+            }
+            return Math.max(15, Math.min(100, Math.round(score)));
+        }
+
+        // Override updateKPIs so top KPI bar is 100% consistent with 20 students + live comfort
+        updateKPIs = function() {
+            const avgs = computeClassAveragesFrom20Students();
+            const comfort = computeDynamicComfortIndex();
+            const elEng = document.getElementById('engagement-kpi');
+            const elAtt = document.getElementById('attendance-kpi');
+            const elPerf = document.getElementById('performance-kpi');
+            const elComf = document.getElementById('comfort-kpi');
+            if (elEng) elEng.textContent = `${avgs.avgEngagement}%`;
+            if (elAtt) elAtt.textContent = `100%`;
+            if (elPerf) elPerf.textContent = `${avgs.avgPerformance}%`;
+            if (elComf) elComf.textContent = comfort !== null ? `${comfort}%` : '--';
+        };
+
+        // Override updateTwinDataDisplay so #twin-data NEVER contradicts #sensor-data or #iot-panel
+        updateTwinDataDisplay = function(dataType) {
+            if (dataType) activeTwinTab = dataType;
+            const twinData = document.getElementById('twin-data');
+            if (!twinData) return;
+
+            const isLive = dtRuntime.connected;
+            const isSim = dtRuntime.isSimulationActive;
+            const active = isLive || isSim;
+            const suffix = isSim ? ' (محاكاة)' : (isLive ? '' : '');
+            const th = dtRuntime.thresholds;
+            const avgs = computeClassAveragesFrom20Students();
+
+            let content = '';
+            if (activeTwinTab === 'temperature') {
+                const tVal = (active && iotState.temp != null) ? `${iotState.temp.toFixed(1)}°C${suffix}` : 'غير متصل';
+                const rec = !active ? 'بانتظار اتصال حساس DHT11' :
+                    (iotState.temp > th.tempMax ? 'تخفيض الحرارة / تحسين التهوية' :
+                    (iotState.temp < th.tempMin ? 'رفع الحرارة قليلاً' : 'درجة الحرارة ضمن النطاق المناسب'));
+                content = `
+                    <div class="twin-data-row"><span class="twin-data-label">درجة الحرارة الحالية:</span><span class="twin-data-value">${tVal}</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">النطاق المرجعي:</span><span class="twin-data-value">${th.tempMin}–${th.tempMax}°C</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">التوصية:</span><span class="twin-data-value">${rec}</span></div>
+                `;
+            } else if (activeTwinTab === 'light') {
+                const lVal = (active && iotState.ldr != null) ? `${Math.round(iotState.ldr)} lux${suffix}` : 'غير متصل';
+                const rec = !active ? 'بانتظار اتصال حساس LDR' :
+                    (iotState.ldr < th.lightMin ? 'زيادة الإضاءة الداخلية' :
+                    (iotState.ldr > th.lightMax ? 'خفض الإضاءة المباشرة' : 'الإضاءة ضمن النطاق المناسب'));
+                content = `
+                    <div class="twin-data-row"><span class="twin-data-label">مستوى الإضاءة الحالي:</span><span class="twin-data-value">${lVal}</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">النطاق المرجعي:</span><span class="twin-data-value">${th.lightMin}–${th.lightMax} lux</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">التوصية:</span><span class="twin-data-value">${rec}</span></div>
+                `;
+            } else if (activeTwinTab === 'attendance') {
+                content = `
+                    <div class="twin-data-row"><span class="twin-data-label">عدد الطلاب الحاضرين:</span><span class="twin-data-value">${avgs.total}/${avgs.total}</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">نسبة الحضور:</span><span class="twin-data-value">100%</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">حالة الفصل:</span><span class="twin-data-value">مكتمل الحضور</span></div>
+                `;
+            } else {
+                content = `
+                    <div class="twin-data-row"><span class="twin-data-label">متوسط التفاعل (20 طالبًا):</span><span class="twin-data-value">${avgs.avgEngagement}%</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">متوسط الأداء الأكاديمي:</span><span class="twin-data-value">${avgs.avgPerformance}%</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">حالة التفاعل:</span><span class="twin-data-value">مرتفع ومستقر</span></div>
+                `;
+            }
+            twinData.innerHTML = content;
+        };
+
+        // Ensure every telemetry update refreshes KPIs and Twin Data Panel simultaneously
+        const _prevRenderHonest = renderHonestSensorPanel;
+        renderHonestSensorPanel = function() {
+            _prevRenderHonest();
+            updateKPIs();
+            updateTwinDataDisplay(activeTwinTab);
+        };
+
+        // Prevent #iot-panel and #modal from ever overlapping each other
+        const _prevShowEl = showElementInfo;
+        showElementInfo = function(elementId, elementType) {
+            document.getElementById('iot-panel')?.classList.remove('open');
+            _prevShowEl(elementId, elementType);
+        };
+        document.getElementById('iot-toggle')?.addEventListener('click', () => {
+            const m = document.getElementById('modal');
+            if (m) m.style.display = 'none';
+        });
 
         // بدء التطبيق
         init();

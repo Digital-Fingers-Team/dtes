@@ -143,6 +143,32 @@
     });
   }
 
+  
+  // --- Global Non-Destructive Visual Polish Layer (DT Edu Unified UI) ---
+  if (!document.getElementById("dtedu-polish-style")) {
+    var ps = document.createElement("style");
+    ps.id = "dtedu-polish-style";
+    ps.textContent =
+      "html{scroll-behavior:smooth;}" +
+      "body{font-family:'Cairo','Tajawal','Segoe UI',Tahoma,sans-serif;-webkit-font-smoothing:antialiased;}" +
+      "::-webkit-scrollbar{width:7px;height:7px;}" +
+      "::-webkit-scrollbar-track{background:rgba(15,23,42,0.06);}" +
+      "::-webkit-scrollbar-thumb{background:rgba(74,108,247,0.45);border-radius:10px;}" +
+      "::-webkit-scrollbar-thumb:hover{background:rgba(74,108,247,0.75);}" +
+      ".card,.stat-card,.dashboard-card,.section-card,.panel,.widget{" +
+      "  border-radius:14px;transition:transform 0.22s ease,box-shadow 0.22s ease;}" +
+      ".stat-card:hover,.dashboard-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,0.10);}" +
+      "button,.btn{transition:transform 0.16s ease,filter 0.16s ease,box-shadow 0.16s ease;}" +
+      "button:active,.btn:active{transform:scale(0.98);}" +
+      "table{border-collapse:separate;border-spacing:0;}" +
+      "table tbody tr{transition:background-color 0.15s ease;}" +
+      "table tbody tr:hover{background-color:rgba(74,108,247,0.06);}" +
+      "input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(74,108,247,0.22);border-color:#4a6cf7;}" +
+      "body.dark-mode table tbody tr:hover{background-color:rgba(99,102,241,0.14);}" +
+      "body.dark-mode .card,body.dark-mode .stat-card{border-color:rgba(148,163,184,0.16);}";
+    document.head.appendChild(ps);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSidebarToggle);
   } else {

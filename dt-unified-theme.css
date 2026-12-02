@@ -1,0 +1,158 @@
+/* ==========================================================================
+   DT Edu — Unified Executive Design Polish Layer (Non-Destructive)
+   Enhances typography, cards, sidebars, tables, forms, modals & dark mode
+   across all 35 portal & entry pages without altering fixed layouts.
+   ========================================================================== */
+
+:root {
+  --dt-font: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  --dt-surface: #ffffff;
+  --dt-bg: #f3f6fb;
+  --dt-border: rgba(15, 23, 42, 0.08);
+  --dt-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --dt-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --dt-shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+  --dt-radius: 14px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--dt-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--dt-bg);
+}
+
+/* Crisp Tabular Numbers for all KPIs & Stats */
+.stat-value, .stat-number, .kpi-value, .quick-stat-value, .count, td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sleek Custom Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.04); }
+::-webkit-scrollbar-thumb { background: rgba(74, 108, 247, 0.42); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(74, 108, 247, 0.72); }
+
+/* Sidebar Polish */
+.sidebar {
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.10) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sidebar .menu-item a {
+  border-radius: 10px !important;
+  margin: 3px 10px !important;
+  transition: background-color 0.2s ease, transform 0.18s ease, color 0.2s ease !important;
+}
+.sidebar .menu-item a:hover {
+  transform: translateX(-3px);
+}
+body.ltr .sidebar .menu-item a:hover {
+  transform: translateX(3px);
+}
+
+/* Header Bar Polish */
+.header {
+  border-radius: var(--dt-radius) !important;
+  border: 1px solid var(--dt-border);
+  box-shadow: var(--dt-shadow-sm) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* Cards & Stat Widgets */
+.card, .stat-card, .dashboard-card, .section-card, .chart-card, .panel, .widget, .course-card, .class-card {
+  border-radius: var(--dt-radius) !important;
+  border: 1px solid var(--dt-border) !important;
+  box-shadow: var(--dt-shadow-sm) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+.stat-card:hover, .dashboard-card:hover, .course-card:hover, .class-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--dt-shadow-md) !important;
+}
+
+/* Buttons */
+button, .btn, .action-btn, .primary-btn, .secondary-btn {
+  font-family: var(--dt-font);
+  border-radius: 10px;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+button:hover, .btn:hover {
+  filter: brightness(1.04);
+}
+button:active, .btn:active {
+  transform: scale(0.98);
+}
+
+/* Tables */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 12px;
+  overflow: hidden;
+}
+table thead th {
+  font-weight: 700 !important;
+  letter-spacing: 0.15px;
+}
+table tbody tr {
+  transition: background-color 0.16s ease;
+}
+table tbody tr:hover {
+  background-color: rgba(74, 108, 247, 0.055) !important;
+}
+
+/* Inputs & Selects */
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="date"], input[type="time"], input[type="search"], select, textarea {
+  font-family: var(--dt-font);
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #4a6cf7 !important;
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.20) !important;
+}
+
+/* Modals */
+.modal {
+  backdrop-filter: blur(5px);
+}
+.modal-content {
+  border-radius: 18px !important;
+  box-shadow: var(--dt-shadow-lg) !important;
+  border: 1px solid var(--dt-border);
+}
+
+/* Cohesive Executive Dark Mode */
+body.dark-mode {
+  background-color: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode .header,
+body.dark-mode .card,
+body.dark-mode .stat-card,
+body.dark-mode .dashboard-card,
+body.dark-mode .section-card,
+body.dark-mode .chart-card,
+body.dark-mode .course-card,
+body.dark-mode .class-card,
+body.dark-mode .modal-content {
+  background-color: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #f1f5f9 !important;
+}
+body.dark-mode table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.14) !important;
+}
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}

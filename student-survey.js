@@ -156,7 +156,10 @@
         source: 'student_submitted'
       };
 
-      try { localStorage.setItem('dt_student_survey_' + ident.key, JSON.stringify(record)); } catch(e){}
+      try {
+        localStorage.setItem('dt_student_survey_' + ident.key, JSON.stringify(record));
+        localStorage.setItem('dt_survey_completed_' + ident.key, 'true');
+      } catch(e){}
       try { if (window.db && window.db.studentSurveys) await window.db.studentSurveys.put(record); } catch(e){}
 
       overlay.classList.remove('open');
@@ -183,7 +186,7 @@
       const btn = document.createElement('button');
       btn.id = 'dt-survey-fab';
       btn.className = 'dt-survey-fab';
-      btn.innerHTML = '<span>📋</span><span>استبيان التفضيلات (11 سؤالًا)</span>';
+      btn.innerHTML = '<span>📋</span><span>تحديث استبيان التفضيلات</span>';
       btn.addEventListener('click', () => {
         const ov = buildModal(existing ? existing.answers : null);
         ov.classList.add('open');
@@ -192,7 +195,8 @@
     }
 
     // Auto-open on first login if student hasn't submitted yet
-    if (!existing || existing.source !== 'student_submitted') {
+    const alreadyCompleted = localStorage.getItem('dt_survey_completed_' + ident.key) === 'true' || (existing && existing.source === 'student_submitted');
+    if (!alreadyCompleted) {
       setTimeout(() => {
         const ov = buildModal(existing ? existing.answers : null);
         ov.classList.add('open');
