@@ -1346,7 +1346,7 @@
         document.head.appendChild(style);
         
         // تحميل بيانات المستخدم من التخزين المحلي
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        // currentUser already declared above
         if (currentUser) {
             const userName = document.getElementById('user-name');
             if (userName) {

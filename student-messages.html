@@ -922,18 +922,6 @@
 
       initializeChat();
       setInterval(() => loadConversation(), 3000);
-        const b = document.createElement("div");
-        b.className = "message user";
-        b.textContent = msg.content;
-        const ts = document.createElement("div");
-        ts.className = "timestamp";
-        ts.textContent = new Date(msg.timestamp).toLocaleString(
-          document.documentElement.lang === "ar" ? "ar" : "en"
-        );
-        b.appendChild(ts);
-        chatMessages.appendChild(b);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
       userInput.addEventListener("keypress", (e) => {
         if (e.key === "Enter") sendMessage();
       });

@@ -200,6 +200,13 @@
     refreshSummary();
     document.getElementById('dt-att-date').addEventListener('change', refreshSummary);
 
+    
+    // Wire the existing "تسجيل الحضور اليوم" button directly to the 20-student Digital Twin Attendance Modal
+    window.openAttendanceModal = function() {
+      const btn = document.getElementById('dt-open-att-btn');
+      if (btn) btn.click();
+    };
+
     document.getElementById('dt-open-att-btn').addEventListener('click', async () => {
       const dateStr = document.getElementById('dt-att-date').value || todayISO();
       const students = await window.getUnifiedStudents(1);
