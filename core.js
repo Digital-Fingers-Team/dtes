@@ -1,4 +1,42 @@
 (function(){
+
+  // --- Unified Language Key Sync (currentLanguage <-> language <-> lang) ---
+  if (!window.__dtEduCoreInitialized) {
+    window.__dtEduCoreInitialized = true;
+    try {
+      var detectedLang = localStorage.getItem('currentLanguage') || localStorage.getItem('language') || localStorage.getItem('lang') || 'ar';
+      localStorage.setItem('currentLanguage', detectedLang);
+      localStorage.setItem('language', detectedLang);
+      localStorage.setItem('lang', detectedLang);
+      var origSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        origSetItem.call(this, key, value);
+        if (this === localStorage && (key === 'currentLanguage' || key === 'language' || key === 'lang')) {
+          if (key !== 'currentLanguage') origSetItem.call(this, 'currentLanguage', value);
+          if (key !== 'language') origSetItem.call(this, 'language', value);
+          if (key !== 'lang') origSetItem.call(this, 'lang', value);
+        }
+      };
+    } catch (e) { console.warn('Language sync warning:', e); }
+  }
+
+  // --- Optional Lightweight Auth Guard Helper ---
+  window.requireAuth = function(allowedTypes) {
+    try {
+      var raw = localStorage.getItem('currentUser');
+      if (!raw) { window.location.href = 'login.html'; return null; }
+      var user = JSON.parse(raw);
+      if (allowedTypes && allowedTypes.length && user.type && allowedTypes.indexOf(user.type) === -1) {
+        window.location.href = 'login.html';
+        return null;
+      }
+      return user;
+    } catch (e) {
+      window.location.href = 'login.html';
+      return null;
+    }
+  };
+
   var css = 
     ".toast-container{position:fixed;top:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:10px}"+
     "body.rtl .toast-container{left:20px;right:auto}"+

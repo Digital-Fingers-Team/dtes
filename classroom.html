@@ -646,10 +646,383 @@
         .back-btn:hover {
             background-color: #c0392b;
         }
+    
+        /* === UPGRADED IOT / ESP32 & CAMERA PRESETS HUD === */
+        .iot-toggle {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
+            transition: all 0.25s ease;
+        }
+        .iot-toggle:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45); }
+        .iot-dot { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px #f59e0b; display: inline-block; }
+        .iot-dot.connected { background: #10b981; box-shadow: 0 0 10px #10b981; }
+        .iot-dot.alarm { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation: iotPulse 0.7s infinite; }
+        @keyframes iotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.35)} }
+
+        .iot-panel {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 390px;
+            max-width: 94vw;
+            max-height: 78vh;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px;
+            z-index: 1003;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+            display: none;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        .iot-panel.open { display: block; }
+        .iot-panel h3 { margin: 0 0 12px; font-size: 16px; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+        .iot-badge { font-size: 11px; padding: 3px 9px; border-radius: 12px; background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+        .iot-badge.live { background: rgba(16,185,129,0.2); color: #34d399; border-color: rgba(16,185,129,0.4); }
+        .iot-section { background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148,163,184,0.18); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+        .iot-section-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .iot-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .iot-btn {
+            flex: 1; min-width: 105px; padding: 8px 10px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 700; font-size: 12px; color: #fff; transition: all 0.2s;
+        }
+        .iot-btn-usb { background: linear-gradient(135deg, #0284c7, #2563eb); }
+        .iot-btn-wifi { background: linear-gradient(135deg, #059669, #10b981); }
+        .iot-btn-sim { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .iot-btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .iot-btn-muted { background: #475569; }
+        .iot-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+        .iot-input { width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px; margin-bottom: 8px; box-sizing: border-box; direction: ltr; }
+        .iot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+        .iot-metric { background: rgba(15, 23, 42, 0.85); border-radius: 10px; padding: 8px; text-align: center; border: 1px solid rgba(56,189,248,0.18); }
+        .iot-metric .val { font-size: 16px; font-weight: 800; color: #38bdf8; }
+        .iot-metric .lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+        .iot-slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 12px; }
+        .iot-slider-row input[type="range"] { flex: 1; accent-color: #38bdf8; }
+        .iot-log { font-family: monospace; font-size: 11px; color: #cbd5e1; background: #020617; padding: 7px 9px; border-radius: 8px; max-height: 60px; overflow-y: auto; direction: ltr; }
+
+        .camera-presets {
+            position: fixed;
+            bottom: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            padding: 6px 10px;
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.16);
+            z-index: 999;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .cam-btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-size: 11.5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .cam-btn:hover, .cam-btn.active { background: #2563eb; border-color: #60a5fa; }
+        .buzzer-alert-banner {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #b91c1c, #ef4444);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 1004;
+            display: none;
+            box-shadow: 0 8px 24px rgba(239,68,68,0.5);
+            animation: iotPulse 1s infinite;
+        }
+
+    
+        /* === DIGITAL TWIN V2: BLACK BOARD MODAL, SMART ALERTS, AI CHAT, HISTORY === */
+        .black-board-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 3000;
+            display: none; align-items: center; justify-content: center; backdrop-filter: blur(6px);
+        }
+        .black-board-modal.open { display: flex; }
+        .black-board-box {
+            background: #050505; color: #ffffff; border: 1px solid #262626;
+            border-radius: 18px; padding: 38px 32px; width: 460px; max-width: 92vw;
+            text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+            font-family: 'Segoe UI', Tahoma, sans-serif; direction: rtl;
+        }
+        .black-board-spinner {
+            width: 52px; height: 52px; border: 4px solid rgba(255,255,255,0.18);
+            border-top-color: #ffffff; border-radius: 50%; margin: 0 auto 22px;
+            animation: dtSpin 0.9s linear infinite;
+        }
+        @keyframes dtSpin { to { transform: rotate(360deg); } }
+        .black-board-msg { font-size: 17px; font-weight: 700; line-height: 1.7; margin-bottom: 22px; color: #f8fafc; }
+        .black-board-close {
+            background: #1f2937; color: #fff; border: 1px solid #374151;
+            padding: 9px 24px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px;
+        }
+        .black-board-close:hover { background: #374151; }
+
+        /* Smart Non-Repeating Teacher Alert Stack */
+        .dt-alert-stack {
+            position: fixed; top: 76px; right: 20px; width: 375px; max-width: 92vw;
+            z-index: 2200; display: flex; flex-direction: column; gap: 10px; direction: rtl;
+        }
+        .dt-alert-card {
+            background: rgba(15, 23, 42, 0.96); color: #f8fafc;
+            border: 1.5px solid #f59e0b; border-right: 5px solid #ef4444;
+            border-radius: 14px; padding: 14px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+            font-family: 'Segoe UI', Tahoma, sans-serif; animation: fadeIn 0.25s ease;
+        }
+        .dt-alert-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .dt-alert-title { font-weight: 800; font-size: 14px; color: #fca5a5; }
+        .dt-alert-reading { font-size: 12px; background: rgba(239,68,68,0.2); color: #fecaca; padding: 3px 9px; border-radius: 10px; font-weight: 700; }
+        .dt-alert-meta { font-size: 12px; color: #cbd5e1; margin-bottom: 6px; line-height: 1.5; }
+        .dt-alert-ai { background: rgba(30,41,59,0.85); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #e2e8f0; margin: 8px 0; line-height: 1.55; }
+        .dt-alert-ai strong { color: #38bdf8; }
+        .dt-alert-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .dt-alert-btn { flex: 1; padding: 6px 10px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .dt-alert-btn-snooze { background: #334155; color: #f8fafc; }
+        .dt-alert-btn-close { background: #ef4444; color: #fff; }
+
+        /* Digital Twin Floating Action Buttons (AI Assistant & History) */
+        .dt-fab-bar {
+            position: fixed; bottom: 18px; right: 20px; z-index: 1005;
+            display: flex; gap: 8px; direction: rtl;
+        }
+        .dt-fab-btn {
+            background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff;
+            border: 1px solid rgba(96,165,250,0.45); padding: 10px 15px; border-radius: 22px;
+            font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .dt-fab-btn.green { background: linear-gradient(135deg, #065f46, #059669); border-color: rgba(52,211,153,0.45); }
+        .dt-fab-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        /* Teacher AI Assistant Chat Drawer */
+        .dt-ai-drawer {
+            position: fixed; bottom: 72px; right: 20px; width: 410px; max-width: 94vw; height: 520px; max-height: 76vh;
+            background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px); color: #f8fafc;
+            border: 1px solid rgba(56,189,248,0.4); border-radius: 16px; z-index: 2100;
+            display: none; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            direction: rtl; font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        .dt-ai-drawer.open { display: flex; }
+        .dt-ai-drawer-head { padding: 14px 16px; background: linear-gradient(135deg, #0a325c, #2563eb); display: flex; justify-content: space-between; align-items: center; }
+        .dt-ai-drawer-head h4 { margin: 0; font-size: 14.5px; }
+        .dt-ai-chips { padding: 8px 12px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid rgba(148,163,184,0.18); background: rgba(30,41,59,0.65); }
+        .dt-ai-chip { background: rgba(56,189,248,0.16); color: #bae6fd; border: 1px solid rgba(56,189,248,0.35); padding: 4px 9px; border-radius: 12px; font-size: 11px; cursor: pointer; }
+        .dt-ai-chip:hover { background: rgba(56,189,248,0.3); }
+        .dt-ai-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; line-height: 1.6; }
+        .dt-msg-user { align-self: flex-start; background: #2563eb; color: #fff; padding: 8px 12px; border-radius: 12px 12px 2px 12px; max-width: 86%; }
+        .dt-msg-bot { align-self: flex-end; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; padding: 9px 12px; border-radius: 12px 12px 12px 2px; max-width: 92%; white-space: pre-line; }
+        .dt-ai-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(148,163,184,0.2); background: #0f172a; }
+        .dt-ai-input-row input { flex: 1; padding: 8px 11px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 12.5px; }
+        .dt-ai-input-row button { background: #00b894; color: #fff; border: none; padding: 8px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+
+        /* Digital Twin History & Prediction Modal */
+        .dt-history-modal {
+            position: fixed; inset: 0; background: rgba(2,6,23,0.78); backdrop-filter: blur(8px);
+            z-index: 2400; display: none; align-items: center; justify-content: center; padding: 16px; direction: rtl;
+        }
+        .dt-history-modal.open { display: flex; }
+        .dt-history-box {
+            background: #0f172a; color: #f8fafc; border: 1px solid rgba(56,189,248,0.35);
+            border-radius: 18px; width: 860px; max-width: 96vw; max-height: 90vh;
+            overflow-y: auto; padding: 20px 24px; font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        .dt-history-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin-bottom: 14px; }
+        .dt-pred-banner { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 14px; line-height: 1.6; }
+        .dt-chart-wrap { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 14px; height: 260px; }
+        .dt-log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .dt-log-table th, .dt-log-table td { padding: 8px; border-bottom: 1px solid #334155; text-align: right; }
+        .dt-log-table th { color: #38bdf8; }
+        .sim-disclaimer { font-size: 11px; color: #fbbf24; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.45; }
+        .sensor-conn-pill { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 700; margin-right: 6px; }
+        .sensor-conn-pill.on { background: rgba(16,185,129,0.2); color: #34d399; }
+        .sensor-conn-pill.off { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .sensor-conn-pill.stale { background: rgba(245,158,11,0.2); color: #fcd34d; }
+
+    
+        /* === ZERO-OVERLAP HUD LAYOUT FIX === */
+        .kpi-panel {
+            top: 10px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1000 !important;
+        }
+        .iot-toggle {
+            top: 86px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1002 !important;
+        }
+        .iot-panel {
+            top: 134px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            max-height: 70vh !important;
+            z-index: 1005 !important;
+        }
+        .buzzer-alert-banner {
+            top: 134px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1006 !important;
+        }
+        .status-indicator {
+            top: auto !important;
+            bottom: 12px !important;
+            left: 12px !important;
+            z-index: 998 !important;
+        }
+        .controls-info {
+            bottom: 10px !important;
+            left: 50% !important;
+            right: auto !important;
+            transform: translateX(-50%) !important;
+            z-index: 998 !important;
+            font-size: 12px !important;
+            padding: 6px 14px !important;
+            white-space: nowrap !important;
+        }
+        .camera-presets {
+            bottom: 50px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 999 !important;
+        }
+        .dt-fab-bar {
+            bottom: 12px !important;
+            right: 14px !important;
+            z-index: 1005 !important;
+        }
+        .dt-ai-drawer {
+            bottom: 66px !important;
+            right: 14px !important;
+            z-index: 2100 !important;
+        }
+        .dt-alert-stack {
+            top: 86px !important;
+            right: 14px !important;
+            z-index: 2200 !important;
+        }
+        #info {
+            max-width: 290px !important;
+            z-index: 999 !important;
+        }
+        @media (max-width: 1280px) {
+            .dt-fab-bar {
+                bottom: 98px !important;
+                right: 14px !important;
+            }
+            .dt-ai-drawer {
+                bottom: 150px !important;
+                right: 14px !important;
+            }
+        }
+
     </style>
 </head>
 <body class="rtl">
     <div id="scene-container"></div>
+
+    <button id="iot-toggle" class="iot-toggle" title="ESP32 + DHT11 + LDR + Buzzer">
+        <span id="iot-dot" class="iot-dot"></span>
+        <span id="iot-toggle-label" data-ar="ربط ESP32 والحساسات (مباشر)" data-en="ESP32 & Sensors (Live)">ربط ESP32 والحساسات (مباشر)</span>
+    </button>
+
+    <div id="buzzer-alert-banner" class="buzzer-alert-banner">🔔 تنبيه البازر نشط! تحقق من درجة الحرارة أو حالة الفصل</div>
+
+    <div id="iot-panel" class="iot-panel">
+        <h3>
+            <span data-ar="🔌 لوحة ربط ESP32 والحساسات" data-en="🔌 ESP32 Hardware Bridge">🔌 لوحة ربط ESP32 والحساسات</span>
+            <span id="iot-mode-badge" class="iot-badge">محاكاة</span>
+        </h3>
+
+        <div class="iot-section">
+            <div class="iot-section-title" data-ar="قراءات الحساسات الفورية" data-en="Live Hardware Readings">قراءات الحساسات الفورية</div>
+            <div class="iot-grid">
+                <div class="iot-metric"><div class="val" id="iot-dht-temp">24.0°C</div><div class="lbl">DHT11 حرارة</div></div>
+                <div class="iot-metric"><div class="val" id="iot-dht-hum">45%</div><div class="lbl">DHT11 رطوبة</div></div>
+                <div class="iot-metric"><div class="val" id="iot-ldr-val">650 lx</div><div class="lbl">LDR إضاءة</div></div>
+            </div>
+        </div>
+
+        <div class="iot-section">
+            <div class="iot-section-title" data-ar="طريقة التوصيل مع ESP32" data-en="ESP32 Connection Mode">طريقة التوصيل مع ESP32</div>
+            <div class="iot-btn-row" style="margin-bottom:8px;">
+                <button id="btn-usb-connect" class="iot-btn iot-btn-usb">🔌 USB Serial</button>
+                <button id="btn-sim-mode" class="iot-btn iot-btn-sim">🎛️ وضع المحاكاة</button>
+            </div>
+            <input id="esp32-ip-input" class="iot-input" type="text" placeholder="http://localhost:5000 أو http://192.168.1.50" value="http://localhost:5000" />
+            <div class="iot-btn-row">
+                <button id="btn-wifi-connect" class="iot-btn iot-btn-wifi">📡 اتصال Wi-Fi HTTP</button>
+                <button id="btn-disconnect-hw" class="iot-btn iot-btn-muted">⏹️ قطع الاتصال</button>
+            </div>
+        </div>
+
+        <div class="iot-section">
+            <div class="iot-section-title" data-ar="التحكم في البازر الصوتي (Buzzer)" data-en="Buzzer Audio Control">التحكم في البازر الصوتي (Buzzer)</div>
+            <div class="iot-btn-row" style="margin-bottom:8px;">
+                <button id="btn-buzzer-on" class="iot-btn iot-btn-danger">🔊 تشغيل البازر</button>
+                <button id="btn-buzzer-beep" class="iot-btn iot-btn-usb">🔔 جرس الحصة</button>
+                <button id="btn-buzzer-off" class="iot-btn iot-btn-muted">🔇 إيقاف</button>
+            </div>
+            <div class="iot-slider-row">
+                <span>تنبيه تلقائي عند حرارة ≥ <strong id="alarm-thresh-val">30</strong>°C</span>
+                <input id="alarm-thresh-slider" type="range" min="22" max="42" value="30" />
+            </div>
+        </div>
+
+        <div class="iot-section" id="sim-sliders-box">
+            <div class="iot-section-title" data-ar="اختبار الحساسات (محاكاة تفاعلية)" data-en="Interactive Sensor Simulation">اختبار الحساسات (محاكاة تفاعلية)</div>
+            <div class="iot-slider-row"><span>DHT11 حرارة</span><input id="sim-temp" type="range" min="16" max="42" step="0.5" value="24" /><span id="sim-temp-lbl">24°C</span></div>
+            <div class="iot-slider-row"><span>DHT11 رطوبة</span><input id="sim-hum" type="range" min="20" max="90" step="1" value="45" /><span id="sim-hum-lbl">45%</span></div>
+            <div class="sim-disclaimer">⚠️ تنبيه: شرائط المحاكاة أدناه افتراضية لاختبار سلوك النموذج الرقمي ولا تُمثل قياسات حقيقية من الحساسات.</div>
+            <div class="iot-slider-row"><span>LDR إضاءة</span><input id="sim-ldr" type="range" min="50" max="1000" step="10" value="650" /><span id="sim-ldr-lbl">650 lx</span></div>
+            <div class="iot-slider-row"><span>حساس الضوضاء</span><input id="sim-noise" type="range" min="25" max="95" step="1" value="42" /><span id="sim-noise-lbl">42 dB</span></div>
+        </div>
+
+        <div class="iot-log" id="iot-log">ESP32 Bridge Ready — USB Serial (115200) & Wi-Fi HTTP supported.</div>
+    </div>
+
+    <div class="camera-presets">
+        <button class="cam-btn active" data-cam="overview" data-ar="نظرة شاملة" data-en="Overview">نظرة شاملة</button>
+        <button class="cam-btn" data-cam="board" data-ar="السبورة الذكية" data-en="Smart Board">السبورة الذكية</button>
+        <button class="cam-btn" data-cam="students" data-ar="المقاعد (20 طالب)" data-en="20 Students">المقاعد (20 طالب)</button>
+        <button class="cam-btn" data-cam="iot" data-ar="لوحة ESP32 والحساسات" data-en="ESP32 & Sensors">لوحة ESP32 والحساسات</button>
+        <button class="cam-btn" data-cam="teacher" data-ar="منصة المعلم" data-en="Teacher View">منصة المعلم</button>
+    </div>
+
     
     <div id="info" data-ar="انقر على أي طالب أو المدرس أو السبورة أو الكتب لعرض المعلومات" data-en="Click on any student, teacher, board, or book to view information"></div>
     
@@ -704,7 +1077,7 @@
             </div>
             <div class="twin-data-row">
                 <span class="twin-data-label" data-ar="عدد الطلاب الحاضرين:" data-en="Students Present:"></span>
-                <span class="twin-data-value">9/9</span>
+                <span class="twin-data-value" id="students-present-count">20/20</span>
             </div>
         </div>
     </div>
@@ -730,6 +1103,18 @@
         <div class="sensor-item">
             <span class="sensor-label" data-ar="الرطوبة:" data-en="Humidity:"></span>
             <span class="sensor-value" id="humidity-value">40%</span>
+        </div>
+        <div class="sensor-item">
+            <span class="sensor-label" data-ar="البازر الصوتي (Buzzer):" data-en="Buzzer Status:">البازر الصوتي:</span>
+            <span class="sensor-value" id="buzzer-value">متوقف</span>
+        </div>
+        <div class="sensor-item">
+            <span class="sensor-label" data-ar="اتصال ESP32:" data-en="ESP32 Link:">اتصال ESP32:</span>
+            <span class="sensor-value" id="esp32-status-value">غير متصل</span>
+        </div>
+        <div class="sensor-item">
+            <span class="sensor-label" data-ar="آخر تحديث فعلي:" data-en="Last Update:">آخر تحديث فعلي:</span>
+            <span class="sensor-value" id="sensor-last-update">غير متصل</span>
         </div>
     </div>
     
@@ -768,12 +1153,78 @@
     </div>
     
     <div id="book-tooltip" class="book-tooltip"></div>
+
+    <!-- نافذة السبورة السوداء المطلوبة عند الضغط على السبورة -->
+    <div id="black-board-modal" class="black-board-modal">
+        <div class="black-board-box">
+            <div class="black-board-spinner"></div>
+            <div class="black-board-msg">لا توجد سبورة مربوطة في الوقت الحالي، تأكد من تواجدك بالمدرسة.</div>
+            <button id="black-board-close" class="black-board-close">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- حاوية التنبيهات الذكية للمعلم (غير مكررة) -->
+    <div id="dt-alert-stack" class="dt-alert-stack"></div>
+
+    <!-- أزرار مساعد المعلم وسجل التوأم الرقمي -->
+    <div class="dt-fab-bar">
+        <button id="dt-open-ai-chat" class="dt-fab-btn">🤖 مساعد المعلم الذكي</button>
+        <button id="dt-open-history" class="dt-fab-btn green">📊 السجل التاريخي والتنبؤ</button>
+    </div>
+
+    <!-- مساعد الذكاء الاصطناعي الخاص بالمعلم -->
+    <div id="dt-ai-drawer" class="dt-ai-drawer">
+        <div class="dt-ai-drawer-head">
+            <h4>🤖 مساعد المعلم الذكي (DT Edu)</h4>
+            <button id="dt-close-ai-chat" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
+        </div>
+        <div class="dt-ai-chips">
+            <button class="dt-ai-chip" data-q="ما الطلاب الذين أشاروا إلى تأثرهم بالأصوات المرتفعة؟">المتأثرون بالأصوات</button>
+            <button class="dt-ai-chip" data-q="كيف أشرح هذا الدرس بطرق متنوعة؟">طرق شرح متنوعة</button>
+            <button class="dt-ai-chip" data-q="ما التعديلات التي يمكن اقتراحها إذا كان مستوى الضوضاء مرتفعًا؟">التعامل مع الضوضاء</button>
+            <button class="dt-ai-chip" data-q="كيف أنظم نشاطًا يناسب احتياجات مجموعة مختلفة من الطلاب؟">نشاط لمجموعة متنوعة</button>
+            <button class="dt-ai-chip" data-q="ما حالة الفصل والبيئة الآن؟">حالة الفصل الآن</button>
+        </div>
+        <div id="dt-ai-messages" class="dt-ai-messages">
+            <div class="dt-msg-bot">أهلاً بك! أنا مساعد المعلم الذكي المرتبط ببيانات استبيانات الطلاب الـ 20 وقراءات الحساسات. اختر سؤالاً سريعًا أو اكتب سؤالك أدناه (توصياتي إرشادية ولا تمثل تشخيصًا طبيًا).</div>
+        </div>
+        <div class="dt-ai-input-row">
+            <input id="dt-ai-input" type="text" placeholder="اسأل عن الطلاب أو حالة الفصل أو خطة النشاط..." />
+            <button id="dt-ai-send">إرسال</button>
+        </div>
+    </div>
+
+    <!-- نافذة السجل التاريخي والرسوم البيانية والتنبؤ -->
+    <div id="dt-history-modal" class="dt-history-modal">
+        <div class="dt-history-box">
+            <div class="dt-history-head">
+                <h3 style="margin:0;color:#38bdf8;">📊 السجل التاريخي للتوأم الرقمي وتحليل الاتجاه</h3>
+                <div style="display:flex;gap:8px;">
+                    <button id="dt-export-csv" class="iot-btn iot-btn-wifi" style="min-width:auto;padding:6px 12px;">⬇️ تصدير CSV</button>
+                    <button id="dt-close-history" style="background:#334155;border:none;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;">إغلاق</button>
+                </div>
+            </div>
+            <div id="dt-prediction-box" class="dt-pred-banner">جاري تحليل الاتجاه التاريخي...</div>
+            <div class="dt-chart-wrap"><canvas id="dt-history-chart"></canvas></div>
+            <h4 style="margin:10px 0 6px;color:#cbd5e1;font-size:14px;">سجل القراءات والتنبيهات الأخيرة</h4>
+            <div style="max-height:200px;overflow-y:auto;">
+                <table class="dt-log-table">
+                    <thead><tr><th>الوقت</th><th>الحرارة</th><th>الإضاءة</th><th>الضوضاء</th><th>الرطوبة</th><th>المصدر</th><th>التنبيه</th></tr></thead>
+                    <tbody id="dt-history-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     
     <div class="loading-screen">
         <div class="spinner"></div>
         <h2 data-ar="جاري تحميل نظام التوأمة الرقمية للفصل الدراسي..." data-en="Loading Digital Twin Classroom System..."></h2>
     </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+    <script src="db.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- تضمين مكتبة Three.js -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
@@ -781,9 +1232,13 @@
     
     <script>
         // التحقق من تسجيل الدخول
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
         if (!currentUser) {
-            window.location.href = 'login.html';
+            if (window.self !== window.top || window.location.protocol === 'file:') {
+                currentUser = { name: 'معلم تجريبي', type: 'teacher' };
+            } else {
+                window.location.href = 'login.html';
+            }
         }
         
         // استعادة اللغة المحفوظة
@@ -1476,6 +1931,248 @@
                     }
                 }
             },
+            student10: {
+                ar: {
+                    name: "عمر خالد", age: 15, grade: "الصف الأول",
+                    subjects: ['الرياضيات', 'الفيزياء'], hobbies: "الروبوتات والبرمجة", achievements: "مشروع روبوت ذكي بـ ESP32",
+                    learningStyle: "حركي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 96, engagement: 90,
+                    performance: { current: 89, trend: [83, 85, 87, 89], prediction: 92 },
+                    attention: { current: 90, history: [82, 85, 88, 90, 92], areas: ['الرياضيات', 'الفيزياء'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Omar Khaled", age: 15, grade: "First Grade",
+                    subjects: ['Mathematics', 'Physics'], hobbies: "Robotics & Coding", achievements: "Smart ESP32 Robot Project",
+                    learningStyle: "Kinesthetic", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 96, engagement: 90,
+                    performance: { current: 89, trend: [83, 85, 87, 89], prediction: 92 },
+                    attention: { current: 90, history: [82, 85, 88, 90, 92], areas: ['Mathematics', 'Physics'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student11: {
+                ar: {
+                    name: "مريم حسن", age: 15, grade: "الصف الأول",
+                    subjects: ['اللغة العربية', 'التاريخ'], hobbies: "الكتابة الإبداعية", achievements: "المركز الأول في القصة القصيرة",
+                    learningStyle: "لفظي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 98, engagement: 92,
+                    performance: { current: 93, trend: [87, 89, 91, 93], prediction: 96 },
+                    attention: { current: 92, history: [84, 87, 90, 92, 94], areas: ['اللغة العربية', 'التاريخ'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Mariam Hassan", age: 15, grade: "First Grade",
+                    subjects: ['Arabic Language', 'History'], hobbies: "Creative Writing", achievements: "1st Place Short Story",
+                    learningStyle: "Verbal", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 98, engagement: 92,
+                    performance: { current: 93, trend: [87, 89, 91, 93], prediction: 96 },
+                    attention: { current: 92, history: [84, 87, 90, 92, 94], areas: ['Arabic Language', 'History'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student12: {
+                ar: {
+                    name: "يوسف إبراهيم", age: 16, grade: "الصف الأول",
+                    subjects: ['العلوم', 'الكيمياء'], hobbies: "التجارب المعملية", achievements: "جائزة البحث العلمي",
+                    learningStyle: "بصري", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 94, engagement: 86,
+                    performance: { current: 87, trend: [81, 83, 85, 87], prediction: 90 },
+                    attention: { current: 86, history: [78, 81, 84, 86, 88], areas: ['العلوم', 'الكيمياء'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Youssef Ibrahim", age: 16, grade: "First Grade",
+                    subjects: ['Science', 'Chemistry'], hobbies: "Lab Experiments", achievements: "Science Research Award",
+                    learningStyle: "Visual", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 94, engagement: 86,
+                    performance: { current: 87, trend: [81, 83, 85, 87], prediction: 90 },
+                    attention: { current: 86, history: [78, 81, 84, 86, 88], areas: ['Science', 'Chemistry'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student13: {
+                ar: {
+                    name: "نور الهدى طارق", age: 15, grade: "الصف الأول",
+                    subjects: ['اللغة الإنجليزية', 'الرياضيات'], hobbies: "المناظرات والقراءة", achievements: "أفضل متحدثة بالمدرسة",
+                    learningStyle: "سمعي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 97, engagement: 91,
+                    performance: { current: 92, trend: [86, 88, 90, 92], prediction: 95 },
+                    attention: { current: 91, history: [83, 86, 89, 91, 93], areas: ['اللغة الإنجليزية', 'الرياضيات'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Nour Elhoda Tarek", age: 15, grade: "First Grade",
+                    subjects: ['English', 'Mathematics'], hobbies: "Debates & Reading", achievements: "Best School Speaker",
+                    learningStyle: "Auditory", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 97, engagement: 91,
+                    performance: { current: 92, trend: [86, 88, 90, 92], prediction: 95 },
+                    attention: { current: 91, history: [83, 86, 89, 91, 93], areas: ['English', 'Mathematics'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student14: {
+                ar: {
+                    name: "كريم محمود", age: 16, grade: "الصف الأول",
+                    subjects: ['الفيزياء', 'الرياضيات'], hobbies: "الشطرنج والحساب الذهني", achievements: "بطل الشطرنج المدرسي",
+                    learningStyle: "منطقي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 93, engagement: 84,
+                    performance: { current: 88, trend: [82, 84, 86, 88], prediction: 91 },
+                    attention: { current: 84, history: [76, 79, 82, 84, 86], areas: ['الفيزياء', 'الرياضيات'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Karim Mahmoud", age: 16, grade: "First Grade",
+                    subjects: ['Physics', 'Mathematics'], hobbies: "Chess & Mental Math", achievements: "School Chess Champion",
+                    learningStyle: "Logical", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 93, engagement: 84,
+                    performance: { current: 88, trend: [82, 84, 86, 88], prediction: 91 },
+                    attention: { current: 84, history: [76, 79, 82, 84, 86], areas: ['Physics', 'Mathematics'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student15: {
+                ar: {
+                    name: "جنى أحمد", age: 15, grade: "الصف الأول",
+                    subjects: ['الأحياء', 'الكيمياء'], hobbies: "التصوير العلمي والرسم", achievements: "مسابقة البيئة الخضراء",
+                    learningStyle: "بصري", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 99, engagement: 95,
+                    performance: { current: 94, trend: [88, 90, 92, 94], prediction: 97 },
+                    attention: { current: 95, history: [87, 90, 93, 95, 97], areas: ['الأحياء', 'الكيمياء'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Jana Ahmed", age: 15, grade: "First Grade",
+                    subjects: ['Biology', 'Chemistry'], hobbies: "Scientific Art", achievements: "Green Environment Contest",
+                    learningStyle: "Visual", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 99, engagement: 95,
+                    performance: { current: 94, trend: [88, 90, 92, 94], prediction: 97 },
+                    attention: { current: 95, history: [87, 90, 93, 95, 97], areas: ['Biology', 'Chemistry'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student16: {
+                ar: {
+                    name: "زياد مصطفى", age: 16, grade: "الصف الأول",
+                    subjects: ['الحاسب الآلي', 'الرياضيات'], hobbies: "تطوير الألعاب والـ IoT", achievements: "أفضل مشروع تقني",
+                    learningStyle: "حركي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 95, engagement: 89,
+                    performance: { current: 90, trend: [84, 86, 88, 90], prediction: 93 },
+                    attention: { current: 89, history: [81, 84, 87, 89, 91], areas: ['الحاسب الآلي', 'الرياضيات'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Ziad Mostafa", age: 16, grade: "First Grade",
+                    subjects: ['Computer Science', 'Mathematics'], hobbies: "Game Dev & IoT", achievements: "Best Tech Project",
+                    learningStyle: "Kinesthetic", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 95, engagement: 89,
+                    performance: { current: 90, trend: [84, 86, 88, 90], prediction: 93 },
+                    attention: { current: 89, history: [81, 84, 87, 89, 91], areas: ['Computer Science', 'Mathematics'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student17: {
+                ar: {
+                    name: "سلمى عبد الرحمن", age: 15, grade: "الصف الأول",
+                    subjects: ['الجغرافيا', 'اللغة الإنجليزية'], hobbies: "الخرائط والرحلات", achievements: "مبادرة الاستدامة المدرسية",
+                    learningStyle: "اجتماعي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 96, engagement: 88,
+                    performance: { current: 86, trend: [80, 82, 84, 86], prediction: 89 },
+                    attention: { current: 88, history: [80, 83, 86, 88, 90], areas: ['الجغرافيا', 'اللغة الإنجليزية'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Salma Abdelrahman", age: 15, grade: "First Grade",
+                    subjects: ['Geography', 'English'], hobbies: "Maps & Geography", achievements: "School Sustainability Lead",
+                    learningStyle: "Social", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 96, engagement: 88,
+                    performance: { current: 86, trend: [80, 82, 84, 86], prediction: 89 },
+                    attention: { current: 88, history: [80, 83, 86, 88, 90], areas: ['Geography', 'English'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student18: {
+                ar: {
+                    name: "أدهم سامي", age: 16, grade: "الصف الأول",
+                    subjects: ['التاريخ', 'اللغة العربية'], hobbies: "الخطابة والمسرح", achievements: "أفضل عرض تاريخي",
+                    learningStyle: "سمعي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 91, engagement: 82,
+                    performance: { current: 83, trend: [77, 79, 81, 83], prediction: 86 },
+                    attention: { current: 82, history: [74, 77, 80, 82, 84], areas: ['التاريخ', 'اللغة العربية'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Adham Samy", age: 16, grade: "First Grade",
+                    subjects: ['History', 'Arabic Language'], hobbies: "Theater & Rhetoric", achievements: "Best History Presentation",
+                    learningStyle: "Auditory", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 91, engagement: 82,
+                    performance: { current: 83, trend: [77, 79, 81, 83], prediction: 86 },
+                    attention: { current: 82, history: [74, 77, 80, 82, 84], areas: ['History', 'Arabic Language'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student19: {
+                ar: {
+                    name: "حبيبة علاء", age: 15, grade: "الصف الأول",
+                    subjects: ['الرياضيات', 'العلوم'], hobbies: "تصميم النماذج ثلاثية الأبعاد", achievements: "أولمبياد الرياضيات",
+                    learningStyle: "بصري", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 98, engagement: 93,
+                    performance: { current: 95, trend: [89, 91, 93, 95], prediction: 98 },
+                    attention: { current: 93, history: [85, 88, 91, 93, 95], areas: ['الرياضيات', 'العلوم'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Habiba Alaa", age: 15, grade: "First Grade",
+                    subjects: ['Mathematics', 'Science'], hobbies: "3D Modeling", achievements: "Math Olympiad Finalist",
+                    learningStyle: "Visual", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 98, engagement: 93,
+                    performance: { current: 95, trend: [89, 91, 93, 95], prediction: 98 },
+                    attention: { current: 93, history: [85, 88, 91, 93, 95], areas: ['Mathematics', 'Science'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
+            student20: {
+                ar: {
+                    name: "آدم شريف", age: 15, grade: "الصف الأول",
+                    subjects: ['العلوم', 'اللغة الإنجليزية'], hobbies: "الإلكترونيات والهندسة", achievements: "نادي المبتكرين الصغار",
+                    learningStyle: "حركي", strengths: "التحليل، التفاعل الصفي، الإبداع",
+                    weaknesses: "تنظيم الوقت تحت الضغط", personality: "متعاون، فضولي علمياً",
+                    attendance: 97, engagement: 91,
+                    performance: { current: 91, trend: [85, 87, 89, 91], prediction: 94 },
+                    attention: { current: 91, history: [83, 86, 89, 91, 93], areas: ['العلوم', 'اللغة الإنجليزية'] },
+                    health: { vision: "جيدة", hearing: "ممتازة", ergonomics: "وضعية جلوس سليمة" }
+                },
+                en: {
+                    name: "Adam Sherif", age: 15, grade: "First Grade",
+                    subjects: ['Science', 'English'], hobbies: "Electronics & Engineering", achievements: "Young Innovators Club",
+                    learningStyle: "Kinesthetic", strengths: "Analysis, Participation, Creativity",
+                    weaknesses: "Time management under pressure", personality: "Collaborative, Curious",
+                    attendance: 97, engagement: 91,
+                    performance: { current: 91, trend: [85, 87, 89, 91], prediction: 94 },
+                    attention: { current: 91, history: [83, 86, 89, 91, 93], areas: ['Science', 'English'] },
+                    health: { vision: "Good", hearing: "Excellent", ergonomics: "Healthy sitting posture" }
+                }
+            },
             teacher: {
                 ar: {
                     name: "د. ايمن محمد",
@@ -2007,17 +2704,17 @@
             },
             students: {
                 past: {
-                    attendance: 8,
+                    attendance: 19,
                     engagement: 80,
                     performance: 75
                 },
                 current: {
-                    attendance: 9,
+                    attendance: 20,
                     engagement: 85,
                     performance: 78
                 },
                 future: {
-                    attendance: 9,
+                    attendance: 20,
                     engagement: 88,
                     performance: 82
                 }
@@ -2376,7 +3073,7 @@
                         </div>
                         <div class="twin-data-row">
                             <span class="twin-data-label">${getTranslatedText('نسبة الحضور:', 'Attendance Rate:')}</span>
-                            <span class="twin-data-value">${Math.round(digitalTwinData.students[timeMode].attendance / 9 * 100)}%</span>
+                            <span class="twin-data-value">${Math.round(digitalTwinData.students[timeMode].attendance / 20 * 100)}%</span>
                         </div>
                         <div class="twin-data-row">
                             <span class="twin-data-label">${getTranslatedText('اتجاه الحضور:', 'Attendance Trend:')}</span>
@@ -2475,7 +3172,7 @@
             const timeMode = digitalTwinData.timeMode;
             
             document.getElementById('engagement-kpi').textContent = `${digitalTwinData.students[timeMode].engagement}%`;
-            document.getElementById('attendance-kpi').textContent = `${Math.round(digitalTwinData.students[timeMode].attendance / 9 * 100)}%`;
+            document.getElementById('attendance-kpi').textContent = `${Math.round(digitalTwinData.students[timeMode].attendance / 20 * 100)}%`;
             document.getElementById('performance-kpi').textContent = `${digitalTwinData.students[timeMode].performance}%`;
             document.getElementById('comfort-kpi').textContent = `${digitalTwinData.comfort[timeMode]}%`;
         }
@@ -3542,6 +4239,1567 @@
                 modal.style.display = 'none';
             }
         });
+
+        
+        // =========================================================================
+        // === ULTRA-HIGH-QUALITY 20-STUDENT 3D CLASSROOM & ESP32 IOT BRIDGE ===
+        // =========================================================================
+        let iotState = {
+            mode: 'sim', // 'sim' | 'serial' | 'wifi'
+            temp: 24.0,
+            hum: 45.0,
+            ldr: 650,
+            buzzer: false,
+            alarmThreshold: 30,
+            serialPort: null,
+            serialReader: null,
+            serialWriter: null,
+            wifiTimer: null,
+            wifiBaseUrl: 'http://192.168.1.50',
+            audioCtx: null,
+            oscillator: null
+        };
+
+        let smartSceneRefs = {
+            ceilingLights: [],
+            ledPanels: [],
+            ceilingFans: [],
+            windowSkyMat: null,
+            sunLight: null,
+            ambientLight: null,
+            acLedMat: null,
+            acFlap: null,
+            espLedMat: null,
+            ldrLedMat: null,
+            buzzerRing: null,
+            buzzerWave: null,
+            boardCanvas: null,
+            boardCtx: null,
+            boardTex: null,
+            clockHourHand: null,
+            clockMinHand: null,
+            clockSecHand: null,
+            studentAnimList: [],
+            cameraTargetPos: null,
+            cameraTargetLook: null
+        };
+
+        // Procedural Wood Texture Generator
+        function createWoodTexture(baseHex, grainHex) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = baseHex;
+            ctx.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 64; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.045)';
+                ctx.fillRect(0, i * 8, 512, 8);
+            }
+            ctx.strokeStyle = grainHex;
+            ctx.globalAlpha = 0.22;
+            for (let i = 0; i < 90; i++) {
+                ctx.beginPath();
+                const y = Math.random() * 512;
+                ctx.moveTo(0, y);
+                ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 18, 340, y + (Math.random() - 0.5) * 18, 512, y);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 0.15;
+            ctx.strokeStyle = '#3e2723';
+            for (let x = 0; x < 512; x += 128) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(5, 4);
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        // Dynamic Interactive Smartboard Texture
+        function updateSmartBoardTexture() {
+            if (!smartSceneRefs.boardCtx) return;
+            const ctx = smartSceneRefs.boardCtx;
+            const w = smartSceneRefs.boardCanvas.width;
+            const h = smartSceneRefs.boardCanvas.height;
+
+            // Rich dark slate smartboard gradient
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#0b2545');
+            grad.addColorStop(1, '#133c55');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            // Header bar
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.fillRect(0, 0, w, 72);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 34px "Segoe UI", Tahoma, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DT Edu — الفصل الذكي التفاعلي (التوأم الرقمي)', w / 2, 48);
+
+            // Live Telemetry Cards on Smartboard
+            const cards = [
+                { label: 'DHT11 الحرارة', val: iotState.temp.toFixed(1) + ' °C', color: iotState.temp >= iotState.alarmThreshold ? '#ef4444' : '#34d399' },
+                { label: 'DHT11 الرطوبة', val: Math.round(iotState.hum) + ' %', color: '#38bdf8' },
+                { label: 'LDR الإضاءة', val: Math.round(iotState.ldr) + ' lux', color: '#fbbf24' },
+                { label: 'الحضور الصفي', val: '20 / 20', color: '#a78bfa' }
+            ];
+            const cw = 215, ch = 125, gap = 22;
+            const startX = (w - (cw * 4 + gap * 3)) / 2;
+            cards.forEach((card, i) => {
+                const x = startX + i * (cw + gap);
+                const y = 120;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(x, y, cw, ch);
+                ctx.strokeStyle = card.color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, cw, ch);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 20px "Segoe UI", Tahoma, sans-serif';
+                ctx.fillText(card.label, x + cw / 2, y + 38);
+                ctx.fillStyle = card.color;
+                ctx.font = 'bold 36px "Segoe UI", Tahoma, sans-serif';
+                ctx.fillText(card.val, x + cw / 2, y + 92);
+            });
+
+            // Footer status
+            const modeTxt = iotState.mode === 'serial' ? 'ESP32 USB متصل مباشر' : (iotState.mode === 'wifi' ? 'ESP32 Wi-Fi متصل مباشر' : 'وضع المحاكاة التفاعلية');
+            const buzTxt = iotState.buzzer ? '🔔 البازر: نشط (تنبيه)' : '🔇 البازر: هادئ';
+            ctx.fillStyle = iotState.buzzer ? '#f87171' : '#94a3b8';
+            ctx.font = 'bold 24px "Segoe UI", Tahoma, sans-serif';
+            ctx.fillText(`${modeTxt}   |   ${buzTxt}`, w / 2, 320);
+
+            smartSceneRefs.boardTex.needsUpdate = true;
+        }
+
+        // Override init() for High-Quality PBR Rendering, Shadows, ToneMapping
+        init = function() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xdbeafe);
+            scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+
+            // Lighting setup
+            const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.65);
+            hemiLight.position.set(0, 12, 0);
+            scene.add(hemiLight);
+            smartSceneRefs.ambientLight = hemiLight;
+
+            const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+            sunLight.position.set(14, 14, 6);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 1;
+            sunLight.shadow.camera.far = 45;
+            sunLight.shadow.camera.left = -16;
+            sunLight.shadow.camera.right = 16;
+            sunLight.shadow.camera.top = 14;
+            sunLight.shadow.camera.bottom = -14;
+            sunLight.shadow.bias = -0.0005;
+            scene.add(sunLight);
+            smartSceneRefs.sunLight = sunLight;
+
+            const aspect = window.innerWidth / window.innerHeight;
+            camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 200);
+            camera.position.set(0, 7.5, 16.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            document.getElementById('scene-container').appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.minDistance = 3.5;
+            controls.maxDistance = 34;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.target.set(0, 2.0, 0.5);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            bookTooltip = document.getElementById('book-tooltip');
+
+            createClassroom();
+
+            window.addEventListener('click', onMouseClick, false);
+            window.addEventListener('resize', onWindowResize, false);
+            window.addEventListener('mousemove', onMouseMove, false);
+
+            animate();
+
+            setTimeout(() => {
+                const ls = document.querySelector('.loading-screen');
+                if (ls) ls.style.display = 'none';
+            }, 900);
+
+            setupAIToggle();
+            setupDigitalTwinToggle();
+            setupTimeControls();
+            setupMonitoringButtons();
+            setupLanguageToggle();
+            setupBackButton();
+            setupIoTBridgeUI();
+            setupCameraPresets();
+            updateLanguage();
+            applySensorEffectsTo3D();
+        };
+
+        // Override createClassroom() -> Full Architectural Smart Classroom (24m x 19m x 6.8m)
+        createClassroom = function() {
+            const roomW = 24, roomD = 19, roomH = 6.8;
+
+            // 1. Procedural Oak Wood Floor
+            const floorTex = createWoodTexture('#c8a27a', '#7c5533');
+            const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55, metalness: 0.05 });
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // 2. Architectural Walls (Front, Left, Right with 3 Panoramic Windows)
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
+            const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+
+            // Front wall (behind smartboard, z = -9.5)
+            const frontWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
+            frontWall.position.set(0, roomH / 2, -roomD / 2);
+            frontWall.receiveShadow = true;
+            scene.add(frontWall);
+
+            // Accent wood paneling behind board
+            const accentPanel = new THREE.Mesh(
+                new THREE.BoxGeometry(13.5, 4.8, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 })
+            );
+            accentPanel.position.set(0, 3.6, -roomD / 2 + 0.18);
+            scene.add(accentPanel);
+
+            // Left wall (x = -12) — houses ESP32 + DHT11 + LDR + Buzzer + AC unit
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, roomH, roomD), wallMat);
+            leftWall.position.set(-roomW / 2, roomH / 2, 0);
+            leftWall.receiveShadow = true;
+            scene.add(leftWall);
+
+            // Wainscoting on left & front walls
+            const leftWainscot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.2, roomD), wainscotMat);
+            leftWainscot.position.set(-roomW / 2 + 0.02, 0.6, 0);
+            scene.add(leftWainscot);
+
+            const frontWainscot = new THREE.Mesh(new THREE.BoxGeometry(roomW, 1.2, 0.34), wainscotMat);
+            frontWainscot.position.set(0, 0.6, -roomD / 2 + 0.02);
+            scene.add(frontWainscot);
+
+            // Right wall (x = +12) with 3 large glass windows & dynamic outdoor sky
+            const rightWallLower = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.5, roomD), wallMat);
+            rightWallLower.position.set(roomW / 2, 0.75, 0);
+            scene.add(rightWallLower);
+            const rightWallUpper = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.4, roomD), wallMat);
+            rightWallUpper.position.set(roomW / 2, roomH - 0.7, 0);
+            scene.add(rightWallUpper);
+
+            // Pillars between windows
+            [-8.5, -3.0, 3.0, 8.5].forEach(pz => {
+                const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.35, roomH, 1.1), wallMat);
+                pillar.position.set(roomW / 2, roomH / 2, pz);
+                pillar.castShadow = true;
+                scene.add(pillar);
+            });
+
+            // Glass panes + dynamic sky backdrop outside windows
+            const skyMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+            smartSceneRefs.windowSkyMat = skyMat;
+            const skyBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(roomD + 4, roomH + 2), skyMat);
+            skyBackdrop.position.set(roomW / 2 + 1.6, roomH / 2, 0);
+            skyBackdrop.rotation.y = -Math.PI / 2;
+            scene.add(skyBackdrop);
+
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xe0f2fe, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.1
+            });
+            [-5.75, 0, 5.75].forEach(wz => {
+                const pane = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.9, 4.7), glassMat);
+                pane.position.set(roomW / 2, 3.45, wz);
+                scene.add(pane);
+                const sill = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 4.9), trimMat);
+                sill.position.set(roomW / 2 - 0.1, 1.5, wz);
+                scene.add(sill);
+            });
+
+            // 3. Ceiling + 6 Dynamic LED Light Panels (Controlled by LDR!)
+            const ceiling = new THREE.Mesh(
+                new THREE.PlaneGeometry(roomW, roomD),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9, side: THREE.DoubleSide })
+            );
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.set(0, roomH, 0);
+            scene.add(ceiling);
+
+            smartSceneRefs.ceilingLights = [];
+            smartSceneRefs.ledPanels = [];
+            const ledCoords = [[-5.5, -4], [5.5, -4], [-5.5, 1.5], [5.5, 1.5], [-5.5, 6.5], [5.5, 6.5]];
+            ledCoords.forEach(([lx, lz]) => {
+                const panelMat = new THREE.MeshStandardMaterial({
+                    color: 0xffffff, emissive: 0xfffbeb, emissiveIntensity: 0.8, roughness: 0.2
+                });
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.9), panelMat);
+                panel.position.set(lx, roomH - 0.06, lz);
+                scene.add(panel);
+                smartSceneRefs.ledPanels.push(panelMat);
+
+                const ptLight = new THREE.PointLight(0xfffdf5, 0.45, 14, 1.5);
+                ptLight.position.set(lx, roomH - 0.5, lz);
+                scene.add(ptLight);
+                smartSceneRefs.ceilingLights.push(ptLight);
+            });
+
+            // 4. Two 3D Ceiling Fans (Speed controlled by DHT11 Temp!)
+            smartSceneRefs.ceilingFans = [];
+            [[-0.2, -1.0], [-0.2, 4.8]].forEach(([fx, fz]) => {
+                const fanGroup = new THREE.Group();
+                fanGroup.position.set(fx, roomH - 0.55, fz);
+                const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 12), trimMat);
+                rod.position.y = 0.28;
+                fanGroup.add(rod);
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 }));
+                fanGroup.add(hub);
+                const bladesGroup = new THREE.Group();
+                const bladeMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.2 });
+                for (let b = 0; b < 4; b++) {
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.03, 0.24), bladeMat);
+                    blade.position.x = 0.82;
+                    const holder = new THREE.Group();
+                    holder.rotation.y = (b * Math.PI) / 2;
+                    holder.add(blade);
+                    bladesGroup.add(holder);
+                }
+                fanGroup.add(bladesGroup);
+                scene.add(fanGroup);
+                smartSceneRefs.ceilingFans.push(bladesGroup);
+            });
+
+            // 5. Split Air Conditioner Unit on Left Wall (Reacts to DHT11 Temp!)
+            const acGroup = new THREE.Group();
+            acGroup.position.set(-roomW / 2 + 0.38, 5.4, -3.5);
+            const acBody = new THREE.Mesh(
+                new THREE.BoxGeometry(0.45, 0.65, 2.2),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 })
+            );
+            acBody.castShadow = true;
+            acGroup.add(acBody);
+            const acFlap = new THREE.Mesh(
+                new THREE.BoxGeometry(0.18, 0.06, 1.9),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3 })
+            );
+            acFlap.position.set(0.22, -0.24, 0);
+            acGroup.add(acFlap);
+            smartSceneRefs.acFlap = acFlap;
+            const acLedMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.5 });
+            smartSceneRefs.acLedMat = acLedMat;
+            const acLed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), acLedMat);
+            acLed.position.set(0.24, 0.1, 0.8);
+            acGroup.add(acLed);
+            scene.add(acGroup);
+
+            // 6. Real-Time Analog Wall Clock on Front Wall
+            const clockGroup = new THREE.Group();
+            clockGroup.position.set(8.2, 5.2, -roomD / 2 + 0.22);
+            const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 32), trimMat);
+            clockRim.rotation.x = Math.PI / 2;
+            clockGroup.add(clockRim);
+            const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.48, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+            clockFace.position.z = 0.06;
+            clockGroup.add(clockFace);
+            const handMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            const hrHand = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.02), handMat);
+            hrHand.geometry.translate(0, 0.11, 0);
+            hrHand.position.z = 0.08;
+            const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.02), handMat);
+            minHand.geometry.translate(0, 0.16, 0);
+            minHand.position.z = 0.09;
+            const secHand = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.4, 0.02), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            secHand.geometry.translate(0, 0.18, 0);
+            secHand.position.z = 0.1;
+            clockGroup.add(hrHand, minHand, secHand);
+            scene.add(clockGroup);
+            smartSceneRefs.clockHourHand = hrHand;
+            smartSceneRefs.clockMinHand = minHand;
+            smartSceneRefs.clockSecHand = secHand;
+
+            // Core Classroom Elements
+            createBoard();
+            createLibrary();
+            createTeacherPlatform();
+            createTeacherDesk();
+            createTeacher();
+            createStudentsAndDesks();
+            createSensors();
+        };
+
+        // Override createBoard() -> Live Interactive Smart Board
+        createBoard = function() {
+            const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(10.8, 4.1, 0.16),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5 })
+            );
+            frame.position.set(0, 3.6, -9.2);
+            frame.castShadow = true;
+            scene.add(frame);
+
+            const bCanvas = document.createElement('canvas');
+            bCanvas.width = 1024; bCanvas.height = 384;
+            smartSceneRefs.boardCanvas = bCanvas;
+            smartSceneRefs.boardCtx = bCanvas.getContext('2d');
+            smartSceneRefs.boardTex = new THREE.CanvasTexture(bCanvas);
+            smartSceneRefs.boardTex.encoding = THREE.sRGBEncoding;
+
+            const boardMat = new THREE.MeshStandardMaterial({
+                map: smartSceneRefs.boardTex,
+                emissive: 0x0b2545,
+                emissiveIntensity: 0.35,
+                roughness: 0.25
+            });
+            const board = new THREE.Mesh(new THREE.BoxGeometry(10.3, 3.65, 0.06), boardMat);
+            board.position.set(0, 3.6, -9.1);
+            board.userData = { id: 'board', type: 'board' };
+            classroom.board = board;
+            scene.add(board);
+
+            // Marker tray
+            const tray = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 }));
+            tray.position.set(0, 1.55, -9.02);
+            scene.add(tray);
+
+            updateSmartBoardTexture();
+        };
+
+        // Override createStudentsAndDesks() -> 20 Students (4 Columns x 5 Rows)
+        createStudentsAndDesks = function() {
+            const cols = [-6.2, -2.1, 2.1, 6.2];
+            const rows = [-3.6, -1.1, 1.4, 3.9, 6.4];
+            let studentNum = 1;
+            smartSceneRefs.studentAnimList = [];
+            for (let r = 0; r < rows.length; r++) {
+                for (let c = 0; c < cols.length; c++) {
+                    createStudentDesk(cols[c], 0, rows[r], studentNum++);
+                }
+            }
+        };
+
+        // Upgraded Modern Student Desk + Chair + Notebook/Tablet
+        const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.45 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.3 });
+        const chairPlasticPalette = [0x2563eb, 0x0891b2, 0x4f46e5, 0x0d9488];
+
+        createStudentDesk = function(x, y, z, studentNumber) {
+            // Desk top with beveled look
+            const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.08, 0.92), deskWoodMat);
+            deskTop.position.set(x, y + 0.74, z);
+            deskTop.castShadow = true;
+            deskTop.receiveShadow = true;
+            scene.add(deskTop);
+
+            // Under-desk storage shelf
+            const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 0.65), steelMat);
+            shelf.position.set(x, y + 0.56, z);
+            scene.add(shelf);
+
+            // Steel desk legs
+            const legGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.74, 8);
+            [[-0.68, -0.38], [0.68, -0.38], [-0.68, 0.38], [0.68, 0.38]].forEach(([dx, dz]) => {
+                const leg = new THREE.Mesh(legGeo, steelMat);
+                leg.position.set(x + dx, y + 0.37, z + dz);
+                leg.castShadow = true;
+                scene.add(leg);
+            });
+
+            // Open Notebook / Tablet on Desk
+            const nbColor = studentNumber % 3 === 0 ? 0x0f172a : 0xf8fafc;
+            const nb = new THREE.Mesh(
+                new THREE.BoxGeometry(0.42, 0.025, 0.3),
+                new THREE.MeshStandardMaterial({ color: nbColor, roughness: 0.35 })
+            );
+            nb.position.set(x - 0.12, y + 0.795, z + 0.05);
+            nb.rotation.y = (studentNumber % 2 === 0 ? 0.08 : -0.06);
+            scene.add(nb);
+
+            // Ergonomic Chair
+            const chairMat = new THREE.MeshStandardMaterial({
+                color: chairPlasticPalette[studentNumber % chairPlasticPalette.length],
+                roughness: 0.4
+            });
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.07, 0.68), chairMat);
+            seat.position.set(x, y + 0.46, z + 0.84);
+            seat.castShadow = true;
+            scene.add(seat);
+
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.54, 0.07), chairMat);
+            back.position.set(x, y + 0.78, z + 1.16);
+            back.rotation.x = -0.08;
+            back.castShadow = true;
+            scene.add(back);
+
+            const cLegGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.46, 8);
+            [[-0.31, 0.56], [0.31, 0.56], [-0.31, 1.1], [0.31, 1.1]].forEach(([dx, dz]) => {
+                const cLeg = new THREE.Mesh(cLegGeo, steelMat);
+                cLeg.position.set(x + dx, y + 0.23, z + dz);
+                scene.add(cLeg);
+            });
+
+            createStudent(x, y, z, studentNumber);
+        };
+
+        // Upgraded 3D Student Avatar with hair, torso, seated legs, and subtle idle animation
+        const skinTones = [0xf5d0a9, 0xedc49f, 0xd8a87e, 0xf2ccb0, 0xc68642];
+        const shirtColors = [0x2563eb, 0xe11d48, 0x059669, 0x7c3aed, 0xd97706, 0x0284c7, 0xdb2777, 0x0d9488, 0x4f46e5, 0xea580c];
+        const hairColors = [0x1e1b18, 0x3b2314, 0x5c3a21, 0x111827];
+
+        createStudent = function(x, y, z, studentNumber) {
+            const studentGroup = new THREE.Group();
+            const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColors[(studentNumber - 1) % shirtColors.length], roughness: 0.65 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: skinTones[studentNumber % skinTones.length], roughness: 0.55 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: hairColors[studentNumber % hairColors.length], roughness: 0.8 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+
+            // Torso
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.68, 16), shirtMat);
+            torso.position.set(x, y + 0.92, z + 0.82);
+            torso.castShadow = true;
+
+            // Neck & Head
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 12), skinMat);
+            neck.position.set(x, y + 1.3, z + 0.82);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 20), skinMat);
+            head.position.set(x, y + 1.48, z + 0.82);
+            head.castShadow = true;
+
+            // Hair cap
+            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+            hair.position.set(x, y + 1.5, z + 0.83);
+
+            // Arms resting toward desk
+            const armGeo = new THREE.CylinderGeometry(0.06, 0.055, 0.48, 10);
+            const rightArm = new THREE.Mesh(armGeo, shirtMat);
+            rightArm.position.set(x + 0.26, y + 0.96, z + 0.62);
+            rightArm.rotation.x = Math.PI / 3.2;
+            rightArm.rotation.z = -0.15;
+
+            const leftArm = new THREE.Mesh(armGeo, shirtMat);
+            leftArm.position.set(x - 0.26, y + 0.96, z + 0.62);
+            leftArm.rotation.x = Math.PI / 3.2;
+            leftArm.rotation.z = 0.15;
+
+            // Seated Legs
+            const thighGeo = new THREE.CylinderGeometry(0.08, 0.075, 0.45, 10);
+            const rThigh = new THREE.Mesh(thighGeo, pantsMat);
+            rThigh.position.set(x + 0.11, y + 0.52, z + 0.62);
+            rThigh.rotation.x = Math.PI / 2;
+            const lThigh = new THREE.Mesh(thighGeo, pantsMat);
+            lThigh.position.set(x - 0.11, y + 0.52, z + 0.62);
+            lThigh.rotation.x = Math.PI / 2;
+
+            studentGroup.add(torso, neck, head, hair, rightArm, leftArm, rThigh, lThigh);
+            studentGroup.userData = { id: `student${studentNumber}`, type: 'student' };
+            classroom[`student${studentNumber}`] = studentGroup;
+            scene.add(studentGroup);
+
+            smartSceneRefs.studentAnimList.push({
+                head, hair, baseY: y + 1.48, phase: studentNumber * 0.7
+            });
+        };
+
+        // Override createSensors() -> Full 3D IoT Hardware Wall Station (ESP32 + DHT11 + LDR + Buzzer + Noise + Air)
+        createSensors = function() {
+            const wallX = -11.78;
+
+            // Mounting Backboard on Left Wall
+            const board = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 2.2, 3.6),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.3 })
+            );
+            board.position.set(wallX, 3.2, 1.2);
+            scene.add(board);
+
+            // 1. ESP32 DevKit Board (Center)
+            const espGroup = new THREE.Group();
+            espGroup.position.set(wallX + 0.1, 3.2, 1.2);
+            const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.35 }));
+            const rfShield = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.38), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }));
+            rfShield.position.set(0.03, 0, -0.18);
+            const espLedMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.5 });
+            smartSceneRefs.espLedMat = espLedMat;
+            const espLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), espLedMat);
+            espLed.position.set(0.05, 0.16, 0.25);
+            espGroup.add(pcb, rfShield, espLed);
+            espGroup.userData = { id: 'esp32Hub', type: 'sensor' };
+            scene.add(espGroup);
+
+            // 2. DHT11 Temperature & Humidity Sensor (Classic Blue Housing)
+            const dhtGroup = new THREE.Group();
+            dhtGroup.position.set(wallX + 0.12, 3.7, 0.15);
+            const dhtBody = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.34), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
+            const dhtGrid = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.8 }));
+            dhtGrid.position.set(0.09, 0.04, 0);
+            dhtGroup.add(dhtBody, dhtGrid);
+            dhtGroup.userData = { id: 'tempSensor', type: 'sensor' };
+            scene.add(dhtGroup);
+
+            // 3. LDR Light Sensor Module
+            const ldrGroup = new THREE.Group();
+            ldrGroup.position.set(wallX + 0.12, 3.7, 2.25);
+            const ldrPcb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.32, 0.42), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
+            const ldrLedMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 1.2 });
+            smartSceneRefs.ldrLedMat = ldrLedMat;
+            const ldrDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 20), ldrLedMat);
+            ldrDisk.rotation.z = Math.PI / 2;
+            ldrDisk.position.set(0.06, 0, 0);
+            ldrGroup.add(ldrPcb, ldrDisk);
+            ldrGroup.userData = { id: 'lightSensor', type: 'sensor' };
+            scene.add(ldrGroup);
+
+            // 4. Active Buzzer Module (with animated pulsing alarm ring & sound wave!)
+            const buzGroup = new THREE.Group();
+            buzGroup.position.set(wallX + 0.14, 2.55, 1.2);
+            const buzCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 24), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.2 }));
+            buzCyl.rotation.z = Math.PI / 2;
+            const buzRingMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.15 });
+            const buzRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 12, 24), buzRingMat);
+            buzRing.rotation.y = Math.PI / 2;
+            buzRing.position.set(0.08, 0, 0);
+            smartSceneRefs.buzzerRing = buzRingMat;
+
+            const waveMat = new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+            const waveRing = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.34, 28), waveMat);
+            waveRing.rotation.y = Math.PI / 2;
+            waveRing.position.set(0.12, 0, 0);
+            smartSceneRefs.buzzerWave = waveRing;
+
+            buzGroup.add(buzCyl, buzRing, waveRing);
+            buzGroup.userData = { id: 'buzzerSensor', type: 'sensor' };
+            scene.add(buzGroup);
+
+            // 5. Preserved Noise & Air Quality Sensors
+            const noiseSensor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }));
+            noiseSensor.position.set(wallX + 0.12, 2.55, 0.15);
+            noiseSensor.userData = { id: 'noiseSensor', type: 'sensor' };
+            scene.add(noiseSensor);
+
+            const airSensor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.26), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4 }));
+            airSensor.position.set(wallX + 0.12, 2.55, 2.25);
+            airSensor.userData = { id: 'airSensor', type: 'sensor' };
+            scene.add(airSensor);
+        };
+
+        // Enhance showSensorInfo() to support ESP32 & Buzzer clicks in 3D
+        const _origShowSensorInfo = showSensorInfo;
+        showSensorInfo = function(sensorId) {
+            if (sensorId === 'esp32Hub' || sensorId === 'buzzerSensor') {
+                const modal = document.getElementById('modal');
+                const modalTitle = document.getElementById('modal-title');
+                const modalBody = document.getElementById('modal-body');
+                if (sensorId === 'esp32Hub') {
+                    modalTitle.textContent = getTranslatedText('متحكم ESP32 الذكي (IoT Hub)', 'ESP32 Smart Controller');
+                    modalBody.innerHTML = `
+                        <div class="info-row"><span class="info-label">وضع الاتصال:</span><span class="info-value">${iotState.mode.toUpperCase()}</span></div>
+                        <div class="info-row"><span class="info-label">الحساسات المتصلة:</span><span class="info-value">DHT11 (GPIO 4) | LDR (GPIO 34) | Buzzer (GPIO 25)</span></div>
+                        <div class="info-row"><span class="info-label">القراءات الحالية:</span><span class="info-value">${iotState.temp.toFixed(1)}°C | ${Math.round(iotState.hum)}% | ${Math.round(iotState.ldr)} lux</span></div>
+                    `;
+                } else {
+                    modalTitle.textContent = getTranslatedText('البازر الصوتي (Active Buzzer)', 'Active Buzzer Module');
+                    modalBody.innerHTML = `
+                        <div class="info-row"><span class="info-label">الحالة الحالية:</span><span class="info-value">${iotState.buzzer ? 'نشط (يرن)' : 'متوقف'}</span></div>
+                        <div class="info-row"><span class="info-label">الطرف المتصل (Pin):</span><span class="info-value">GPIO 25 (ESP32)</span></div>
+                        <div class="info-row"><span class="info-label">حد الإنذار التلقائي للحرارة:</span><span class="info-value">≥ ${iotState.alarmThreshold}°C</span></div>
+                    `;
+                }
+                modal.style.display = 'flex';
+                return;
+            }
+            _origShowSensorInfo(sensorId);
+        };
+
+        // Apply Live Sensor Telemetry to 3D Environment + UI
+        function applySensorEffectsTo3D() {
+            const temp = iotState.temp;
+            const hum = iotState.hum;
+            const ldr = iotState.ldr;
+
+            // Sync into digitalTwinData.sensors.current
+            digitalTwinData.sensors.current.temperature = Number(temp.toFixed(1));
+            digitalTwinData.sensors.current.humidity = Math.round(hum);
+            digitalTwinData.sensors.current.light = Math.round(ldr);
+
+            // Update IoT Panel + Sensor Panel
+            const elT = document.getElementById('iot-dht-temp');
+            const elH = document.getElementById('iot-dht-hum');
+            const elL = document.getElementById('iot-ldr-val');
+            if (elT) elT.textContent = temp.toFixed(1) + '°C';
+            if (elH) elH.textContent = Math.round(hum) + '%';
+            if (elL) elL.textContent = Math.round(ldr) + ' lx';
+
+            const buzEl = document.getElementById('buzzer-value');
+            if (buzEl) {
+                buzEl.textContent = iotState.buzzer ? (currentLanguage === 'ar' ? 'نشط 🔔' : 'ACTIVE 🔔') : (currentLanguage === 'ar' ? 'متوقف' : 'OFF');
+                buzEl.className = iotState.buzzer ? 'sensor-value error' : 'sensor-value';
+            }
+            const espEl = document.getElementById('esp32-status-value');
+            if (espEl) {
+                espEl.textContent = iotState.mode === 'serial' ? 'USB مباشر' : (iotState.mode === 'wifi' ? 'Wi-Fi مباشر' : 'محاكاة');
+            }
+
+            if (typeof updateSensorDisplay === 'function') updateSensorDisplay();
+
+            // 1. LDR -> Outdoor Sky, Sunlight & Smart Auto-Dimming Ceiling LEDs
+            const daylightRatio = Math.max(0.08, Math.min(1, ldr / 1000));
+            const ledNeed = Math.max(0.15, 1.1 - daylightRatio * 0.85);
+            if (smartSceneRefs.sunLight) smartSceneRefs.sunLight.intensity = 0.25 + daylightRatio * 0.95;
+            if (smartSceneRefs.windowSkyMat) {
+                const skyColor = new THREE.Color().setHSL(0.56, 0.72, 0.14 + daylightRatio * 0.62);
+                smartSceneRefs.windowSkyMat.color.copy(skyColor);
+                scene.background = skyColor.clone().lerp(new THREE.Color(0xe2e8f0), 0.45);
+            }
+            smartSceneRefs.ceilingLights.forEach(pt => pt.intensity = ledNeed * 0.65);
+            smartSceneRefs.ledPanels.forEach(mat => mat.emissiveIntensity = ledNeed * 1.15);
+            if (smartSceneRefs.ldrLedMat) smartSceneRefs.ldrLedMat.emissiveIntensity = 0.3 + daylightRatio * 1.6;
+
+            // 2. DHT11 Temp -> AC Indicator LED + Auto Buzzer Threshold
+            if (smartSceneRefs.acLedMat) {
+                const acCol = temp >= iotState.alarmThreshold ? 0xef4444 : (temp >= 25 ? 0x38bdf8 : 0x10b981);
+                smartSceneRefs.acLedMat.color.setHex(acCol);
+                smartSceneRefs.acLedMat.emissive.setHex(acCol);
+            }
+
+            // Auto-alarm check if temperature exceeds threshold
+            if (temp >= iotState.alarmThreshold && !iotState.buzzer) {
+                setBuzzerState(true, true);
+            }
+
+            // 3. Buzzer visual banner & dot
+            const banner = document.getElementById('buzzer-alert-banner');
+            if (banner) banner.style.display = iotState.buzzer ? 'block' : 'none';
+            const dot = document.getElementById('iot-dot');
+            if (dot) {
+                dot.className = 'iot-dot' + (iotState.buzzer ? ' alarm' : (iotState.mode !== 'sim' ? ' connected' : ''));
+            }
+            if (smartSceneRefs.buzzerRing) {
+                smartSceneRefs.buzzerRing.emissiveIntensity = iotState.buzzer ? 2.5 : 0.15;
+            }
+
+            updateSmartBoardTexture();
+        }
+
+        // Browser Web Audio Buzzer + Hardware ESP32 Command Dispatcher
+        function playBrowserBeep(continuous) {
+            try {
+                if (!iotState.audioCtx) iotState.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                stopBrowserBeep();
+                const osc = iotState.audioCtx.createOscillator();
+                const gain = iotState.audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = continuous ? 1400 : 1800;
+                gain.gain.value = 0.04;
+                osc.connect(gain);
+                gain.connect(iotState.audioCtx.destination);
+                osc.start();
+                iotState.oscillator = osc;
+                if (!continuous) setTimeout(stopBrowserBeep, 450);
+            } catch (e) {}
+        }
+        function stopBrowserBeep() {
+            if (iotState.oscillator) {
+                try { iotState.oscillator.stop(); iotState.oscillator.disconnect(); } catch (e) {}
+                iotState.oscillator = null;
+            }
+        }
+
+        function logIoT(msg) {
+            const box = document.getElementById('iot-log');
+            if (!box) return;
+            const ts = new Date().toLocaleTimeString();
+            box.textContent = `[${ts}] ${msg}`;
+        }
+
+        async function sendESP32Command(cmd) {
+            if (iotState.mode === 'serial' && iotState.serialWriter) {
+                try {
+                    const data = new TextEncoder().encode(cmd + "\n");
+                    await iotState.serialWriter.write(data);
+                    logIoT("USB TX -> " + cmd);
+                } catch (e) { logIoT("USB TX Err: " + e.message); }
+            } else if (iotState.mode === 'wifi') {
+                const stateParam = cmd === 'BUZZER:ON' ? 'on' : (cmd === 'BUZZER:BEEP' ? 'beep' : 'off');
+                try {
+                    await fetch(`${iotState.wifiBaseUrl}/api/buzzer?state=${stateParam}`);
+                    logIoT(`Wi-Fi TX -> /api/buzzer?state=${stateParam}`);
+                } catch (e) { logIoT("Wi-Fi TX Err: " + e.message); }
+            }
+        }
+
+        function setBuzzerState(isOn, fromAuto) {
+            iotState.buzzer = isOn;
+            if (isOn) {
+                playBrowserBeep(true);
+                sendESP32Command('BUZZER:ON');
+                if (fromAuto) logIoT(`Auto-Alarm: Temp ${iotState.temp}°C >= ${iotState.alarmThreshold}°C`);
+            } else {
+                stopBrowserBeep();
+                sendESP32Command('BUZZER:OFF');
+            }
+            applySensorEffectsTo3D();
+        }
+
+        function parseIncomingSensorJSON(obj) {
+            if (typeof obj.temp === 'number' && !isNaN(obj.temp)) iotState.temp = obj.temp;
+            if (typeof obj.hum === 'number' && !isNaN(obj.hum)) iotState.hum = obj.hum;
+            if (typeof obj.ldr === 'number' && !isNaN(obj.ldr)) iotState.ldr = obj.ldr;
+            if (typeof obj.buzzer !== 'undefined') iotState.buzzer = Boolean(obj.buzzer);
+            applySensorEffectsTo3D();
+        }
+
+        async function disconnectHardware() {
+            if (iotState.wifiTimer) { clearInterval(iotState.wifiTimer); iotState.wifiTimer = null; }
+            if (iotState.serialReader) { try { await iotState.serialReader.cancel(); } catch(e){} iotState.serialReader = null; }
+            if (iotState.serialWriter) { try { iotState.serialWriter.releaseLock(); } catch(e){} iotState.serialWriter = null; }
+            if (iotState.serialPort) { try { await iotState.serialPort.close(); } catch(e){} iotState.serialPort = null; }
+            iotState.mode = 'sim';
+            const badge = document.getElementById('iot-mode-badge');
+            if (badge) { badge.textContent = 'محاكاة'; badge.className = 'iot-badge'; }
+            applySensorEffectsTo3D();
+            logIoT("Switched to Simulation Mode.");
+        }
+
+        async function connectUSBSerial() {
+            if (!('serial' in navigator)) {
+                alert('متصفحك لا يدعم Web Serial API. يرجى استخدام Chrome أو Edge على الكمبيوتر.');
+                return;
+            }
+            try {
+                await disconnectHardware();
+                const port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 115200 });
+                iotState.serialPort = port;
+                iotState.serialWriter = port.writable.getWriter();
+                iotState.mode = 'serial';
+                const badge = document.getElementById('iot-mode-badge');
+                if (badge) { badge.textContent = 'USB مباشر'; badge.className = 'iot-badge live'; }
+                logIoT("ESP32 Connected via USB Serial (115200 baud)!");
+                applySensorEffectsTo3D();
+
+                const decoder = new TextDecoderStream();
+                port.readable.pipeTo(decoder.writable);
+                const reader = decoder.readable.getReader();
+                iotState.serialReader = reader;
+                let buffer = '';
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += value;
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        const clean = line.trim();
+                        if (clean.startsWith('{') && clean.endsWith('}')) {
+                            try {
+                                const parsed = JSON.parse(clean);
+                                parseIncomingSensorJSON(parsed);
+                                logIoT("USB RX: " + clean);
+                            } catch (e) {}
+                        }
+                    }
+                }
+            } catch (e) {
+                logIoT("USB Error: " + e.message);
+            }
+        }
+
+        function connectWiFiESP32() {
+            const ipVal = (document.getElementById('esp32-ip-input').value || '').trim().replace(/\/+$/, '');
+            if (!ipVal) return;
+            disconnectHardware().then(() => {
+                iotState.wifiBaseUrl = ipVal.startsWith('http') ? ipVal : ('http://' + ipVal);
+                iotState.mode = 'wifi';
+                const badge = document.getElementById('iot-mode-badge');
+                if (badge) { badge.textContent = 'Wi-Fi مباشر'; badge.className = 'iot-badge live'; }
+                logIoT("Polling " + iotState.wifiBaseUrl + "/api/sensors ...");
+                const poll = async () => {
+                    try {
+                        const res = await fetch(`${iotState.wifiBaseUrl}/api/sensors`);
+                        const data = await res.json();
+                        parseIncomingSensorJSON(data);
+                        logIoT(`Wi-Fi OK: ${data.temp}°C | ${data.hum}% | ${data.ldr}lx`);
+                    } catch (e) {
+                        logIoT("Wi-Fi Poll Failed (check IP/CORS): " + e.message);
+                    }
+                };
+                poll();
+                iotState.wifiTimer = setInterval(poll, 1500);
+                applySensorEffectsTo3D();
+            });
+        }
+
+        function setupIoTBridgeUI() {
+            const toggle = document.getElementById('iot-toggle');
+            const panel = document.getElementById('iot-panel');
+            if (toggle && panel) {
+                toggle.addEventListener('click', () => panel.classList.toggle('open'));
+            }
+            document.getElementById('btn-usb-connect')?.addEventListener('click', connectUSBSerial);
+            document.getElementById('btn-wifi-connect')?.addEventListener('click', connectWiFiESP32);
+            document.getElementById('btn-sim-mode')?.addEventListener('click', disconnectHardware);
+            document.getElementById('btn-disconnect-hw')?.addEventListener('click', disconnectHardware);
+
+            document.getElementById('btn-buzzer-on')?.addEventListener('click', () => setBuzzerState(true, false));
+            document.getElementById('btn-buzzer-off')?.addEventListener('click', () => setBuzzerState(false, false));
+            document.getElementById('btn-buzzer-beep')?.addEventListener('click', () => {
+                playBrowserBeep(false);
+                sendESP32Command('BUZZER:BEEP');
+                logIoT("Class Bell Beep Triggered!");
+            });
+
+            const thresh = document.getElementById('alarm-thresh-slider');
+            thresh?.addEventListener('input', (e) => {
+                iotState.alarmThreshold = Number(e.target.value);
+                document.getElementById('alarm-thresh-val').textContent = iotState.alarmThreshold;
+                applySensorEffectsTo3D();
+            });
+
+            document.getElementById('sim-temp')?.addEventListener('input', (e) => {
+                if (iotState.mode !== 'sim') return;
+                iotState.temp = Number(e.target.value);
+                document.getElementById('sim-temp-lbl').textContent = iotState.temp + '°C';
+                applySensorEffectsTo3D();
+            });
+            document.getElementById('sim-hum')?.addEventListener('input', (e) => {
+                if (iotState.mode !== 'sim') return;
+                iotState.hum = Number(e.target.value);
+                document.getElementById('sim-hum-lbl').textContent = iotState.hum + '%';
+                applySensorEffectsTo3D();
+            });
+            document.getElementById('sim-ldr')?.addEventListener('input', (e) => {
+                if (iotState.mode !== 'sim') return;
+                iotState.ldr = Number(e.target.value);
+                document.getElementById('sim-ldr-lbl').textContent = iotState.ldr + ' lx';
+                applySensorEffectsTo3D();
+            });
+        }
+
+        function setupCameraPresets() {
+            const presets = {
+                overview: { pos: [0, 7.5, 16.5], look: [0, 2.0, 0.5] },
+                board:    { pos: [0, 3.8, -1.5], look: [0, 3.4, -9.2] },
+                students: { pos: [9.5, 6.2, 11.5], look: [0, 1.4, 1.5] },
+                iot:      { pos: [-5.2, 3.6, 1.5], look: [-11.8, 3.2, 1.2] },
+                teacher:  { pos: [-5.0, 3.4, -4.8], look: [0, 1.8, -7.0] }
+            };
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const p = presets[btn.dataset.cam];
+                    if (p) {
+                        smartSceneRefs.cameraTargetPos = new THREE.Vector3(...p.pos);
+                        smartSceneRefs.cameraTargetLook = new THREE.Vector3(...p.look);
+                    }
+                });
+            });
+        }
+
+        // Override animate() -> Smooth fans, breathing students, clock hands, buzzer wave, smooth camera glide
+        const clock3D = new THREE.Clock();
+        animate = function() {
+            requestAnimationFrame(animate);
+            const t = clock3D.getElapsedTime();
+
+            // Smooth camera preset glide
+            if (smartSceneRefs.cameraTargetPos && smartSceneRefs.cameraTargetLook) {
+                camera.position.lerp(smartSceneRefs.cameraTargetPos, 0.08);
+                controls.target.lerp(smartSceneRefs.cameraTargetLook, 0.08);
+                if (camera.position.distanceTo(smartSceneRefs.cameraTargetPos) < 0.08) {
+                    smartSceneRefs.cameraTargetPos = null;
+                    smartSceneRefs.cameraTargetLook = null;
+                }
+            }
+
+            // Ceiling fans spin faster as DHT11 temperature increases
+            const fanSpeed = iotState.temp < 20 ? 0.01 : Math.min(0.28, (iotState.temp - 18) * 0.016);
+            smartSceneRefs.ceilingFans.forEach(fan => { fan.rotation.y += fanSpeed; });
+
+            // AC flap subtle oscillation
+            if (smartSceneRefs.acFlap) {
+                smartSceneRefs.acFlap.rotation.z = Math.sin(t * 1.4) * 0.25;
+            }
+
+            // ESP32 status LED heartbeat
+            if (smartSceneRefs.espLedMat) {
+                smartSceneRefs.espLedMat.emissiveIntensity = 0.7 + Math.sin(t * 4) * 0.6;
+            }
+
+            // Buzzer expanding 3D sound wave when active
+            if (smartSceneRefs.buzzerWave) {
+                if (iotState.buzzer) {
+                    const wavePhase = (t * 2.5) % 1;
+                    const scale = 1 + wavePhase * 2.8;
+                    smartSceneRefs.buzzerWave.scale.set(scale, scale, 1);
+                    smartSceneRefs.buzzerWave.material.opacity = (1 - wavePhase) * 0.85;
+                } else {
+                    smartSceneRefs.buzzerWave.material.opacity = 0;
+                }
+            }
+
+            // Subtle student breathing / head motion
+            smartSceneRefs.studentAnimList.forEach(s => {
+                const dy = Math.sin(t * 1.8 + s.phase) * 0.015;
+                s.head.position.y = s.baseY + dy;
+                s.hair.position.y = s.baseY + 0.02 + dy;
+            });
+
+            // Real-time classroom clock hands
+            if (smartSceneRefs.clockSecHand) {
+                const now = new Date();
+                const sec = now.getSeconds();
+                const min = now.getMinutes() + sec / 60;
+                const hr = (now.getHours() % 12) + min / 60;
+                smartSceneRefs.clockSecHand.rotation.z = -(sec / 60) * Math.PI * 2;
+                smartSceneRefs.clockMinHand.rotation.z = -(min / 60) * Math.PI * 2;
+                smartSceneRefs.clockHourHand.rotation.z = -(hr / 12) * Math.PI * 2;
+            }
+
+            controls.update();
+            updateBookLabelsPositions();
+            renderer.render(scene, camera);
+        };
+
+        
+        // =========================================================================
+        // === DIGITAL TWIN V2 ENGINE: HONEST TELEMETRY, SMART ALERTS, SURVEYS, ===
+        // === BLACK BOARD MODAL, TEACHER AI ASSISTANT & HISTORICAL PREDICTIONS  ===
+        // =========================================================================
+        const dtRuntime = {
+            connected: false,
+            everReceivedRealData: false,
+            isSimulationActive: false,
+            lastUpdateTime: null,
+            noise: null,
+            sensorsConnected: { temp: false, hum: false, light: false, noise: false },
+            thresholds: { tempMin: 18, tempMax: 28, lightMin: 300, lightMax: 850, noiseMax: 60, humidityMin: 30, humidityMax: 70 },
+            activeAlerts: {},       // factorKey -> { cardEl, startedAt, snoozedUntil, dismissed, peak }
+            historyBuffer: [],      // in-memory fallback + synced to SchoolDB.sensorLogs
+            historyChart: null,
+            studentSurveysCache: {} // studentKey -> record
+        };
+
+        // Load thresholds & student surveys from SchoolDB
+        async function loadDigitalTwinStores() {
+            if (typeof window.getDTThresholds === 'function') {
+                dtRuntime.thresholds = await window.getDTThresholds();
+                iotState.alarmThreshold = dtRuntime.thresholds.tempMax;
+                const sl = document.getElementById('alarm-thresh-slider');
+                const vl = document.getElementById('alarm-thresh-val');
+                if (sl) sl.value = dtRuntime.thresholds.tempMax;
+                if (vl) vl.textContent = dtRuntime.thresholds.tempMax;
+            }
+            if (window.db && window.db.studentSurveys) {
+                try {
+                    const rows = await window.db.studentSurveys.toArray();
+                    rows.forEach(r => { dtRuntime.studentSurveysCache[r.studentKey] = r; });
+                } catch (e) {}
+            }
+            // Merge any localStorage submitted student surveys
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('dt_student_survey_')) {
+                    try {
+                        const rec = JSON.parse(localStorage.getItem(k));
+                        if (rec && rec.studentKey) dtRuntime.studentSurveysCache[rec.studentKey] = rec;
+                    } catch (e) {}
+                }
+            }
+        }
+
+        // Helper: find students sensitive to an environmental trigger ('noise', 'light_high', 'light_low', 'temp')
+        function getAffectedStudentsForTrigger(triggerKey) {
+            const list = [];
+            Object.values(dtRuntime.studentSurveysCache).forEach(rec => {
+                const triggers = (rec.analysis && rec.analysis.envTriggers) || [];
+                if (triggers.includes(triggerKey)) {
+                    list.push(rec.studentName || rec.studentKey);
+                }
+            });
+            return list;
+        }
+
+        // 1. STRICT HONESTY: Default on load is DISCONNECTED (never show fake readings as real!)
+        function renderHonestSensorPanel() {
+            const setText = (id, txt, cls) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = txt;
+                if (cls) el.className = cls;
+            };
+
+            const isLive = dtRuntime.connected;
+            const isSim = dtRuntime.isSimulationActive;
+            const hasStale = !isLive && !isSim && dtRuntime.everReceivedRealData;
+
+            const badge = document.getElementById('iot-mode-badge');
+            if (badge) {
+                if (isLive) { badge.textContent = iotState.mode === 'serial' ? 'متصل USB' : 'متصل API/Wi-Fi'; badge.className = 'iot-badge live'; }
+                else if (isSim) { badge.textContent = 'محاكاة افتراضية'; badge.className = 'iot-badge'; }
+                else if (hasStale) { badge.textContent = 'انقطع الاتصال (قراءة قديمة)'; badge.className = 'iot-badge'; }
+                else { badge.textContent = 'غير متصل'; badge.className = 'iot-badge'; }
+            }
+
+            if (!isLive && !isSim && !hasStale) {
+                setText('temp-value', 'غير متصل', 'sensor-value warning');
+                setText('light-value', 'غير متصل', 'sensor-value warning');
+                setText('noise-value', 'غير متصل', 'sensor-value warning');
+                setText('humidity-value', 'غير متصل', 'sensor-value warning');
+                setText('iot-dht-temp', '-- °C');
+                setText('iot-dht-hum', '-- %');
+                setText('iot-ldr-val', '-- lx');
+                setText('esp32-status-value', 'غير متصل (بانتظار الحساسات)', 'sensor-value error');
+                setText('sensor-last-update', 'لا توجد قراءات حقيقية بعد');
+                return;
+            }
+
+            const suffix = isSim ? ' (محاكاة)' : (hasStale ? ' (قديمة)' : '');
+            const tVal = iotState.temp != null ? `${Number(iotState.temp).toFixed(1)}°C${suffix}` : 'غير متصل';
+            const hVal = iotState.hum != null ? `${Math.round(iotState.hum)}%${suffix}` : 'غير متصل';
+            const lVal = iotState.ldr != null ? `${Math.round(iotState.ldr)} lux${suffix}` : 'غير متصل';
+            const nVal = dtRuntime.noise != null ? `${Math.round(dtRuntime.noise)} dB${suffix}` : 'غير متصل';
+
+            setText('temp-value', tVal, (iotState.temp > dtRuntime.thresholds.tempMax || iotState.temp < dtRuntime.thresholds.tempMin) ? 'sensor-value error' : 'sensor-value');
+            setText('light-value', lVal, (iotState.ldr < dtRuntime.thresholds.lightMin || iotState.ldr > dtRuntime.thresholds.lightMax) ? 'sensor-value warning' : 'sensor-value');
+            setText('noise-value', nVal, (dtRuntime.noise > dtRuntime.thresholds.noiseMax) ? 'sensor-value error' : 'sensor-value');
+            setText('humidity-value', hVal, 'sensor-value');
+            setText('esp32-status-value', isLive ? 'متصل (بيانات حية)' : (isSim ? 'محاكاة افتراضية' : 'انقطع الاتصال — آخر قراءة'), isLive ? 'sensor-value' : 'sensor-value warning');
+            setText('sensor-last-update', dtRuntime.lastUpdateTime ? dtRuntime.lastUpdateTime.toLocaleTimeString('ar-EG') + (hasStale ? ' (قديمة)' : '') : '—');
+        }
+
+        // 2. SMART NON-REPEATING AI TEACHER ALERTS
+        function evaluateEnvironmentalAlerts() {
+            if (!dtRuntime.connected && !dtRuntime.isSimulationActive) return;
+            const th = dtRuntime.thresholds;
+            const checks = [];
+
+            if (iotState.temp != null && iotState.temp > th.tempMax) {
+                const aff = getAffectedStudentsForTrigger('temp');
+                checks.push({
+                    key: 'temp_high',
+                    factor: 'ارتفاع درجة الحرارة',
+                    reading: `${iotState.temp.toFixed(1)}°C`,
+                    limit: `الحد الأقصى ${th.tempMax}°C`,
+                    desc: 'تجاوزت درجة الحرارة داخل الفصل النطاق المرجعي المريح.',
+                    tips: '• مراجعة التهوية وفتح النوافذ أو ضبط المكيف/المراوح.\n• إتاحة استراحة قصيرة أو شرب الماء عند الحاجة.' + (aff.length ? `\n• طلاب أشاروا لتأثرهم بالحرارة (${aff.length}): ${aff.slice(0,5).join('، ')}.` : '')
+                });
+            }
+            if (iotState.ldr != null && (iotState.ldr < th.lightMin || iotState.ldr > th.lightMax)) {
+                const isLow = iotState.ldr < th.lightMin;
+                const aff = getAffectedStudentsForTrigger(isLow ? 'light_low' : 'light_high');
+                checks.push({
+                    key: 'light_out',
+                    factor: isLow ? 'انخفاض مستوى الإضاءة' : 'ارتفاع شدة الإضاءة',
+                    reading: `${Math.round(iotState.ldr)} lux`,
+                    limit: `النطاق المرجعي ${th.lightMin}–${th.lightMax} lux`,
+                    desc: isLow ? 'مستوى الإضاءة أقل من النطاق المناسب للقراءة والتركيز.' : 'شدة الإضاءة أعلى من النطاق المرجعي وقد تسبب إزعاجًا بصريًا.',
+                    tips: (isLow ? '• تشغيل إضاءة إضافية أو الاستفادة من الإضاءة الطبيعية عبر النوافذ.' : '• تعديل الستائر أو خفض الإضاءة المباشرة القوية.') + (aff.length ? `\n• مراعاة الطلاب ذوي التفضيل البصري الحساس (${aff.length}): ${aff.slice(0,5).join('، ')}.` : '')
+                });
+            }
+            if (dtRuntime.noise != null && dtRuntime.noise > th.noiseMax) {
+                const aff = getAffectedStudentsForTrigger('noise');
+                checks.push({
+                    key: 'noise_high',
+                    factor: 'ارتفاع مستوى الضوضاء',
+                    reading: `${Math.round(dtRuntime.noise)} dB`,
+                    limit: `الحد الأقصى ${th.noiseMax} dB`,
+                    desc: 'ارتفع مستوى الصوت داخل الفصل عن الحد المحدد، مما قد يؤثر على تركيز بعض الطلاب.',
+                    tips: '• تقليل مصادر الضوضاء غير الضرورية وتنظيم الحوار الصفي.\n• تقسيم النشاط الجماعي أو استخدام إشارة بصرية لخفض الصوت.' + (aff.length ? `\n• طلاب أشاروا لتأثر تركيزهم بالأصوات المرتفعة (${aff.length}): ${aff.slice(0,5).join('، ')}.` : '')
+                });
+            }
+
+            const activeKeys = new Set(checks.map(c => c.key));
+            const stack = document.getElementById('dt-alert-stack');
+
+            // Clear alerts that returned to normal
+            Object.keys(dtRuntime.activeAlerts).forEach(k => {
+                if (!activeKeys.has(k)) {
+                    const entry = dtRuntime.activeAlerts[k];
+                    if (entry.cardEl) entry.cardEl.remove();
+                    delete dtRuntime.activeAlerts[k];
+                }
+            });
+
+            // Create or UPDATE existing alert card (prevents spam every 2 seconds!)
+            const now = Date.now();
+            checks.forEach(c => {
+                const existing = dtRuntime.activeAlerts[c.key];
+                if (existing) {
+                    if (existing.dismissed || (existing.snoozedUntil && now < existing.snoozedUntil)) return;
+                    const rEl = existing.cardEl?.querySelector('.dt-alert-reading');
+                    if (rEl) rEl.textContent = c.reading;
+                    return;
+                }
+                const card = document.createElement('div');
+                card.className = 'dt-alert-card';
+                card.innerHTML = `
+                    <div class="dt-alert-header">
+                        <span class="dt-alert-title">⚠️ ${c.factor}</span>
+                        <span class="dt-alert-reading">${c.reading}</span>
+                    </div>
+                    <div class="dt-alert-meta"><strong>النطاق المرجعي:</strong> ${c.limit}<br>${c.desc}</div>
+                    <div class="dt-alert-ai"><strong>💡 إرشادات الذكاء الاصطناعي للمعلم:</strong><br>${c.tips.replace(/\n/g,'<br>')}<div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">* توصيات إرشادية وليست حكمًا طبيًا، والقرار النهائي للمعلم.</div></div>
+                    <div class="dt-alert-actions">
+                        <button class="dt-alert-btn dt-alert-btn-snooze">تأجيل 5 دقائق</button>
+                        <button class="dt-alert-btn dt-alert-btn-close">إغلاق التنبيه</button>
+                    </div>
+                `;
+                card.querySelector('.dt-alert-btn-snooze').addEventListener('click', () => {
+                    dtRuntime.activeAlerts[c.key].snoozedUntil = Date.now() + 5 * 60 * 1000;
+                    card.remove();
+                    dtRuntime.activeAlerts[c.key].cardEl = null;
+                });
+                card.querySelector('.dt-alert-btn-close').addEventListener('click', () => {
+                    dtRuntime.activeAlerts[c.key].dismissed = true;
+                    card.remove();
+                    dtRuntime.activeAlerts[c.key].cardEl = null;
+                });
+                if (stack) stack.appendChild(card);
+                dtRuntime.activeAlerts[c.key] = { cardEl: card, startedAt: now, snoozedUntil: 0, dismissed: false };
+            });
+
+            return checks.map(c => c.factor).join(' | ');
+        }
+
+        // 3. RECORD HISTORICAL TELEMETRY TO SchoolDB.sensorLogs
+        let lastLogTs = 0;
+        async function recordTelemetrySample(alertSummary) {
+            const now = Date.now();
+            if (now - lastLogTs < 1800) return;
+            lastLogTs = now;
+            const entry = {
+                timestamp: new Date().toISOString(),
+                temperature: iotState.temp != null ? Number(iotState.temp.toFixed(1)) : null,
+                humidity: iotState.hum != null ? Math.round(iotState.hum) : null,
+                light: iotState.ldr != null ? Math.round(iotState.ldr) : null,
+                noise: dtRuntime.noise != null ? Math.round(dtRuntime.noise) : null,
+                buzzer: iotState.buzzer ? 1 : 0,
+                connected: dtRuntime.connected,
+                source: dtRuntime.connected ? 'حقيقي' : 'محاكاة',
+                alertTriggered: alertSummary || 'طبيعي'
+            };
+            dtRuntime.historyBuffer.push(entry);
+            if (dtRuntime.historyBuffer.length > 200) dtRuntime.historyBuffer.shift();
+            if (window.db && window.db.sensorLogs) {
+                try { await window.db.sensorLogs.add(entry); } catch (e) {}
+            }
+        }
+
+        // 4. OVERRIDE parseIncomingSensorJSON & applySensorEffectsTo3D for Honest Mode + Noise + History
+        const _prevParse = parseIncomingSensorJSON;
+        parseIncomingSensorJSON = function(obj) {
+            dtRuntime.connected = true;
+            dtRuntime.everReceivedRealData = true;
+            dtRuntime.isSimulationActive = false;
+            dtRuntime.lastUpdateTime = new Date();
+            // Support both ESP32 keys (temp, hum, ldr, noise) and Python keys (temperature, humidity, light, noise)
+            const t = (typeof obj.temp === 'number') ? obj.temp : obj.temperature;
+            const h = (typeof obj.hum === 'number') ? obj.hum : obj.humidity;
+            const l = (typeof obj.ldr === 'number') ? obj.ldr : obj.light;
+            const n = obj.noise;
+            if (typeof t === 'number' && !isNaN(t)) { iotState.temp = t; dtRuntime.sensorsConnected.temp = true; }
+            if (typeof h === 'number' && !isNaN(h)) { iotState.hum = h; dtRuntime.sensorsConnected.hum = true; }
+            if (typeof l === 'number' && !isNaN(l)) { iotState.ldr = l; dtRuntime.sensorsConnected.light = true; }
+            if (typeof n === 'number' && !isNaN(n)) { dtRuntime.noise = n; dtRuntime.sensorsConnected.noise = true; }
+            if (typeof obj.buzzer !== 'undefined') iotState.buzzer = Boolean(obj.buzzer);
+            applySensorEffectsTo3D();
+            const alertSummary = evaluateEnvironmentalAlerts();
+            recordTelemetrySample(alertSummary);
+        };
+
+        const _prevApply3D = applySensorEffectsTo3D;
+        applySensorEffectsTo3D = function() {
+            _prevApply3D();
+            renderHonestSensorPanel();
+        };
+
+        // 5. BLACK BOARD MODAL ON BOARD CLICK + ENRICHED STUDENT SURVEY CARD ON STUDENT CLICK
+        const _origShowElementInfo = showElementInfo;
+        showElementInfo = function(elementId, elementType) {
+            // Exact requirement: clicking the Smartboard opens black loading popup with exact message
+            if (elementId === 'board' || elementType === 'board') {
+                const bModal = document.getElementById('black-board-modal');
+                if (bModal) bModal.classList.add('open');
+                return;
+            }
+
+            // Enriched Individual Student Card combining 11-question survey + live environmental check
+            if (elementType === 'student' && elementsData[elementId]) {
+                const modal = document.getElementById('modal');
+                const modalTitle = document.getElementById('modal-title');
+                const modalBody = document.getElementById('modal-body');
+                const base = elementsData[elementId][currentLanguage] || elementsData[elementId].ar;
+                const survey = dtRuntime.studentSurveysCache[elementId];
+                const analysis = survey && survey.analysis ? survey.analysis : null;
+
+                // Cross-check current live environment with student's recorded sensory needs
+                const liveWarnings = [];
+                if (analysis && (dtRuntime.connected || dtRuntime.isSimulationActive)) {
+                    if (analysis.envTriggers.includes('noise') && dtRuntime.noise > dtRuntime.thresholds.noiseMax) {
+                        liveWarnings.push(`مستوى الضوضاء الحالي (${Math.round(dtRuntime.noise)} dB) قد لا يكون مريحًا لهذا الطالب وفق إجابته في الاستبيان — يُقترح مراجعة مستوى الصوت.`);
+                    }
+                    if (analysis.envTriggers.includes('temp') && iotState.temp > dtRuntime.thresholds.tempMax) {
+                        liveWarnings.push(`درجة الحرارة الحالية (${iotState.temp.toFixed(1)}°C) مرتفعة وقد تؤثر على راحة الطالب — يُقترح تحسين التهوية.`);
+                    }
+                    if (analysis.envTriggers.includes('light_high') && iotState.ldr > dtRuntime.thresholds.lightMax) {
+                        liveWarnings.push(`شدة الإضاءة الحالية (${Math.round(iotState.ldr)} lux) مرتفعة مقارنة بتفضيل الطالب للإضاءة الهادئة.`);
+                    }
+                }
+
+                modalTitle.textContent = `👤 ملف الطالب: ${base.name} (${elementId})`;
+                modalBody.innerHTML = `
+                    ${liveWarnings.length ? `<div style="background:#fef2f2;border:1px solid #ef4444;color:#991b1b;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;line-height:1.6;"><strong>⚠️ تنبيه بيئي مرتبط بالطالب الآن:</strong><br>${liveWarnings.join('<br>')}</div>` : ''}
+                    <div class="info-row"><span class="info-label">الصف / العمر:</span><span class="info-value">${base.grade} — ${base.age} سنة</span></div>
+                    <div class="info-row"><span class="info-label">ملخص التفضيلات التعليمية (من الاستبيان):</span><span class="info-value">${analysis ? analysis.summary : base.learningStyle}</span></div>
+                    <div class="info-row"><span class="info-label">الاحتياجات الحسية المسجلة:</span><span class="info-value">${analysis ? analysis.sensoryNeeds.join(' • ') : 'لم تُسجّل احتياجات خاصة'}</span></div>
+                    <div class="info-row"><span class="info-label">الأنشطة التعليمية المقترحة:</span><span class="info-value">${analysis ? analysis.suggestedActivities.join(' • ') : base.hobbies}</span></div>
+                    <div class="info-row"><span class="info-label">توصيات عملية للمعلم:</span><span class="info-value">${analysis ? analysis.teacherTips.join(' | ') : base.strengths}</span></div>
+                    <p style="font-size:11.5px;color:#64748b;margin-top:10px;background:#f8fafc;padding:8px;border-radius:8px;">
+                        ${analysis ? analysis.disclaimer : 'توصيات إرشادية مبنية على البيانات المتاحة ولا تمثل تشخيصًا طبيًا.'}
+                    </p>
+                `;
+                modal.style.display = 'flex';
+                return;
+            }
+            _origShowElementInfo(elementId, elementType);
+        };
+
+        // 6. TEACHER AI ASSISTANT (100% Grounded in Authorized Student Surveys + Live Sensors)
+        function answerTeacherQuestion(qRaw) {
+            const q = qRaw.trim();
+            const surveys = Object.values(dtRuntime.studentSurveysCache);
+
+            if (q.includes('صوت') || q.includes('ضوضاء') || q.includes('الأصوات')) {
+                const noiseKids = getAffectedStudentsForTrigger('noise');
+                let resp = `🔊 تحليل حساسية الأصوات والضوضاء (بناءً على استبيانات الطلاب المسجلة):\n`;
+                resp += noiseKids.length
+                    ? `• الطلاب الذين أشاروا إلى تأثر تركيزهم بالأصوات المرتفعة (${noiseKids.length} طلاب): ${noiseKids.join('، ')}.\n`
+                    : `• لم يُسجّل أي طالب تأثرًا واضحًا بالأصوات في الاستبيانات الحالية.\n`;
+                resp += `\n💡 إجراءات عملية مقترحة للمعلم:\n1) تقليل مصادر الضوضاء الجانبية وتحديد قواعد واضحة للحوار.\n2) استخدام إشارة بصرية متفق عليها لتهدئة الفصل بدل رفع الصوت.\n3) عند الأنشطة الفردية، مراعاة إبعاد الطلاب المتأثرين بالصوت عن الممرات ومصادر الحركة.`;
+                if (dtRuntime.noise != null) resp += `\n\n📡 قراءة الضوضاء المسجلة حاليًا: ${Math.round(dtRuntime.noise)} dB (الحد المرجعي: ${dtRuntime.thresholds.noiseMax} dB).`;
+                return resp + `\n\n* توصيات إرشادية وليست تشخيصًا طبيًا.`;
+            }
+
+            if (q.includes('إضاءة') || q.includes('ضوء') || q.includes('حرارة') || q.includes('حالة الفصل') || q.includes('البيئة')) {
+                const tempKids = getAffectedStudentsForTrigger('temp');
+                const lightKids = getAffectedStudentsForTrigger('light_high');
+                const statusLine = dtRuntime.connected
+                    ? `متصل مباشر: حرارة ${iotState.temp.toFixed(1)}°C | رطوبة ${Math.round(iotState.hum)}% | إضاءة ${Math.round(iotState.ldr)} lux | ضوضاء ${dtRuntime.noise != null ? Math.round(dtRuntime.noise) + ' dB' : 'غير متصل'}`
+                    : (dtRuntime.isSimulationActive
+                        ? `وضع محاكاة افتراضية: حرارة ${iotState.temp.toFixed(1)}°C | إضاءة ${Math.round(iotState.ldr)} lux | ضوضاء ${dtRuntime.noise || '--'} dB`
+                        : `الحساسات غير متصلة حاليًا — لا توجد قراءات حقيقية مباشرة.`);
+                return `🏫 حالة الفصل البيئية الآن:\n• ${statusLine}\n• طلاب أشاروا لتأثرهم بالحرارة (${tempKids.length}): ${tempKids.join('، ') || 'لا يوجد'}.\n• طلاب يفضلون إضاءة هادئة (${lightKids.length}): ${lightKids.join('، ') || 'لا يوجد'}.\n\n💡 يُنصح بمتابعة التهوية وتوازن الإضاءة الطبيعية والصناعية وفق الحدود المحددة في الإعدادات.`;
+            }
+
+            if (q.includes('نشاط') || q.includes('مجموعة') || q.includes('أشرح') || q.includes('متنوع')) {
+                const counts = { visual: 0, handsOn: 0, group: 0, solo: 0, shortBurst: 0 };
+                surveys.forEach(s => {
+                    const a = s.answers || {};
+                    if ((a.q1 || '').includes('صور') || (a.q1 || '').includes('فيديو')) counts.visual++;
+                    if ((a.q1 || '').includes('عملي') || (a.q4 || '').includes('عملية')) counts.handsOn++;
+                    if ((a.q5 || '').includes('مجموعة') || (a.q5 || '').includes('زميل')) counts.group++;
+                    if ((a.q5 || '').includes('بمفردي')) counts.solo++;
+                    if ((a.q3 || '').includes('أقل من 10')) counts.shortBurst++;
+                });
+                return `🎯 خطة شرح وأنشطة متنوعة مصممة لطلاب هذا الفصل (${surveys.length} طالبًا مسجلاً):\n` +
+                    `1) تمهيد بصري قصير (7–10 دقائق) بصور وخرائط مفاهيم (يناسب ${counts.visual} طالبًا يفضلون الوسائط البصرية و${counts.shortBurst} يفضلون فقرات شرح قصيرة).\n` +
+                    `2) تطبيق أو تجربة عملية قصيرة (يناسب ${counts.handsOn} طالبًا يفضلون الأنشطة العملية).\n` +
+                    `3) محطة عمل مرنة: مجموعات صغيرة أو ثنائيات (${counts.group} طالبًا) مع إتاحة خيار الحل الفردي الهادئ (${counts.solo} طالبًا).\n` +
+                    `4) تلخيص سريع بأمثلة تطبيقية وفرصة لطرح الأسئلة الفردية.`;
+            }
+
+            // Check if teacher asked about a specific student by name
+            const matched = surveys.find(s => s.studentName && q.includes(s.studentName.split(' ')[0]));
+            if (matched && matched.analysis) {
+                return `👤 بيانات الطالب (${matched.studentName}) وفق استبيانه المسجل:\n` +
+                    `• التفضيلات: ${matched.analysis.summary}\n` +
+                    `• الاحتياجات الحسية: ${matched.analysis.sensoryNeeds.join('، ')}\n` +
+                    `• أنشطة مقترحة: ${matched.analysis.suggestedActivities.join('، ')}\n` +
+                    `• توصيات للمعلم: ${matched.analysis.teacherTips.join(' | ')}\n\n* ${matched.analysis.disclaimer}`;
+            }
+
+            return `📊 ملخص سريع متاح لك:\n• عدد الطلاب في الفصل: 20 طالبًا (لديهم ملفات واستبيانات تفضيلات محفوظة).\n• يمكنك سؤالي عن: الطلاب المتأثرين بالأصوات أو الإضاءة أو الحرارة، أو خطة شرح متنوعة، أو اسم طالب محدد، أو حالة الفصل الآن.`;
+        }
+
+        // 7. HISTORICAL CHARTS & LINEAR-REGRESSION TREND PREDICTION
+        function computeLinearTrend(values) {
+            const n = values.length;
+            if (n < 5) return null;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += i; sumY += values[i]; sumXY += i * values[i]; sumXX += i * i;
+            }
+            const denom = (n * sumXX - sumX * sumX);
+            if (denom === 0) return values[n - 1];
+            const slope = (n * sumXY - sumX * sumY) / denom;
+            const intercept = (sumY - slope * sumX) / n;
+            return { nextVal: intercept + slope * (n + 4), slope };
+        }
+
+        async function openHistoryModal() {
+            const modal = document.getElementById('dt-history-modal');
+            modal.classList.add('open');
+
+            let rows = dtRuntime.historyBuffer.slice();
+            if (window.db && window.db.sensorLogs) {
+                try {
+                    const dbRows = await window.db.sensorLogs.orderBy('id').reverse().limit(40).toArray();
+                    if (dbRows.length) rows = dbRows.reverse();
+                } catch (e) {}
+            }
+
+            // Prediction Banner
+            const predBox = document.getElementById('dt-prediction-box');
+            const temps = rows.map(r => r.temperature).filter(v => typeof v === 'number');
+            const noises = rows.map(r => r.noise).filter(v => typeof v === 'number');
+            const tTrend = computeLinearTrend(temps);
+            if (tTrend) {
+                const dir = tTrend.slope > 0.08 ? 'ارتفاع تدريجي ↗️' : (tTrend.slope < -0.08 ? 'انخفاض تدريجي ↘️' : 'مستقر ➡️');
+                const nTrend = computeLinearTrend(noises);
+                const nTxt = nTrend ? ` | الضوضاء المتوقعة: ~${Math.round(nTrend.nextVal)} dB` : '';
+                predBox.innerHTML = `<strong>🔮 تحليل الاتجاه والتنبؤ التقديري (بناءً على ${rows.length} قراءة تاريخية):</strong><br>اتجاه الحرارة: <strong>${dir}</strong> (القيمة التقديرية القادمة: ~${tTrend.nextVal.toFixed(1)}°C${nTxt}).<br><span style="opacity:0.85;">تنويه مهم: هذا التنبؤ تقديري مبني على الاتجاه التاريخي للبيانات وليس قراءة فعلية من الحساسات.</span>`;
+            } else {
+                predBox.innerHTML = `<strong>🔮 التنبؤ بالاتجاه:</strong> يتطلب تسجيل 5 قراءات على الأقل لعرض التنبؤ التقديري (المسجل حاليًا: ${rows.length} قراءة).`;
+            }
+
+            // Populate Table
+            const tbody = document.getElementById('dt-history-tbody');
+            tbody.innerHTML = rows.slice().reverse().slice(0, 20).map(r => `
+                <tr>
+                    <td>${new Date(r.timestamp).toLocaleTimeString('ar-EG')}</td>
+                    <td>${r.temperature != null ? r.temperature + '°C' : '--'}</td>
+                    <td>${r.light != null ? r.light + ' lx' : '--'}</td>
+                    <td>${r.noise != null ? r.noise + ' dB' : '--'}</td>
+                    <td>${r.humidity != null ? r.humidity + '%' : '--'}</td>
+                    <td>${r.source || 'حقيقي'}</td>
+                    <td style="color:${r.alertTriggered && r.alertTriggered !== 'طبيعي' ? '#f87171' : '#34d399'};">${r.alertTriggered || 'طبيعي'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">لا توجد قراءات مسجلة بعد.</td></tr>';
+
+            // Render Chart.js
+            const ctx = document.getElementById('dt-history-chart');
+            if (ctx && window.Chart) {
+                if (dtRuntime.historyChart) dtRuntime.historyChart.destroy();
+                dtRuntime.historyChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: rows.map(r => new Date(r.timestamp).toLocaleTimeString('ar-EG')),
+                        datasets: [
+                            { label: 'الحرارة (°C)', data: rows.map(r => r.temperature), borderColor: '#f87171', tension: 0.3 },
+                            { label: 'الضوضاء (dB)', data: rows.map(r => r.noise), borderColor: '#a78bfa', tension: 0.3 },
+                            { label: 'الرطوبة (%)', data: rows.map(r => r.humidity), borderColor: '#38bdf8', tension: 0.3 },
+                            { label: 'الإضاءة (÷10 lux)', data: rows.map(r => r.light != null ? r.light / 10 : null), borderColor: '#fbbf24', tension: 0.3 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#e2e8f0' } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Wire up all V2 UI listeners once DOM/init runs
+        const _origInitV2 = init;
+        init = function() {
+            _origInitV2();
+            loadDigitalTwinStores().then(() => renderHonestSensorPanel());
+
+            // Black board modal close
+            document.getElementById('black-board-close')?.addEventListener('click', () => {
+                document.getElementById('black-board-modal').classList.remove('open');
+            });
+
+            // Activate explicit Simulation Mode only when user explicitly moves a sim slider or clicks Sim Mode
+            const activateSim = () => {
+                dtRuntime.connected = false;
+                dtRuntime.isSimulationActive = true;
+                dtRuntime.lastUpdateTime = new Date();
+                if (dtRuntime.noise == null) dtRuntime.noise = Number(document.getElementById('sim-noise')?.value || 42);
+                applySensorEffectsTo3D();
+                const al = evaluateEnvironmentalAlerts();
+                recordTelemetrySample(al);
+            };
+            document.getElementById('btn-sim-mode')?.addEventListener('click', activateSim);
+            ['sim-temp', 'sim-hum', 'sim-ldr'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', activateSim);
+            });
+            document.getElementById('sim-noise')?.addEventListener('input', (e) => {
+                dtRuntime.noise = Number(e.target.value);
+                document.getElementById('sim-noise-lbl').textContent = dtRuntime.noise + ' dB';
+                activateSim();
+            });
+
+            // Teacher AI Drawer
+            const drawer = document.getElementById('dt-ai-drawer');
+            document.getElementById('dt-open-ai-chat')?.addEventListener('click', () => drawer.classList.toggle('open'));
+            document.getElementById('dt-close-ai-chat')?.addEventListener('click', () => drawer.classList.remove('open'));
+            const sendQ = (text) => {
+                if (!text.trim()) return;
+                const box = document.getElementById('dt-ai-messages');
+                const uDiv = document.createElement('div'); uDiv.className = 'dt-msg-user'; uDiv.textContent = text;
+                const bDiv = document.createElement('div'); bDiv.className = 'dt-msg-bot'; bDiv.textContent = answerTeacherQuestion(text);
+                box.appendChild(uDiv); box.appendChild(bDiv);
+                box.scrollTop = box.scrollHeight;
+            };
+            document.getElementById('dt-ai-send')?.addEventListener('click', () => {
+                const inp = document.getElementById('dt-ai-input');
+                sendQ(inp.value); inp.value = '';
+            });
+            document.getElementById('dt-ai-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { sendQ(e.target.value); e.target.value = ''; }
+            });
+            document.querySelectorAll('.dt-ai-chip').forEach(ch => {
+                ch.addEventListener('click', () => sendQ(ch.dataset.q));
+            });
+
+            // History Modal & CSV Export
+            document.getElementById('dt-open-history')?.addEventListener('click', openHistoryModal);
+            document.getElementById('dt-close-history')?.addEventListener('click', () => {
+                document.getElementById('dt-history-modal').classList.remove('open');
+            });
+            document.getElementById('dt-export-csv')?.addEventListener('click', async () => {
+                let rows = dtRuntime.historyBuffer;
+                if (window.db && window.db.sensorLogs) {
+                    const dbRows = await window.db.sensorLogs.toArray();
+                    if (dbRows.length) rows = dbRows;
+                }
+                const csv = 'timestamp,temperature,humidity,light,noise,buzzer,source,alert\n' +
+                    rows.map(r => `${r.timestamp},${r.temperature??''},${r.humidity??''},${r.light??''},${r.noise??''},${r.buzzer??0},${r.source??''},"${r.alertTriggered??''}"`).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'dt-edu-digital-twin-history.csv';
+                a.click();
+            });
+        };
 
         // بدء التطبيق
         init();
