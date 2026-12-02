@@ -361,6 +361,37 @@
     runGlobalPlatformEnforcers();
   }
 
+
+  // =========================================================================
+  // --- STRICT ROLE ISOLATION GUARD ACROSS ALL 4 PORTALS ---
+  // Prevents any role (admin/teacher/student/parent) from entering another role's dashboard
+  // =========================================================================
+  (function enforceStrictRoleIsolation() {
+    try {
+      if (window.self !== window.top || window.location.protocol === 'file:') return;
+      const page = (window.location.pathname.split('/').pop() || '').split('?')[0];
+      if (!page || page === 'index.html' || page === 'login.html' || page === 'classroom.html' || page === 'interactive-classroom.html' || page === 'virtual-classroom.html') return;
+
+      const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!u || !u.type) {
+        window.location.href = 'login.html';
+        return;
+      }
+      const homeMap = {
+        admin: 'admin-dashboard.html',
+        teacher: 'teacher-dashboard.html',
+        student: 'student-dashboard.html',
+        parent: 'parent-dashboard.html'
+      };
+      const myHome = homeMap[u.type] || 'login.html';
+
+      if (page.startsWith('admin-') && u.type !== 'admin') { window.location.href = myHome; return; }
+      if (page.startsWith('teacher-') && u.type !== 'teacher' && u.type !== 'admin') { window.location.href = myHome; return; }
+      if (page.startsWith('student-') && u.type !== 'student') { window.location.href = myHome; return; }
+      if (page.startsWith('parent-') && u.type !== 'parent') { window.location.href = myHome; return; }
+    } catch (e) {}
+  })();
+
 })();
 
   // =========================================================================
