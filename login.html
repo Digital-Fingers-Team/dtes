@@ -1,1092 +1,967 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - DT Edu</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- إضافة مكتبة dexie.js -->
-    <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
-    <style>
-        :root {
-            --primary: #0a325c; /* لون أزرق أغمق */
-            --primary-dark: #1e2c7a;
-            --secondary: #5a4fd9;
-            --accent: #00b894;
-            --light: #f8f9fa;
-            --dark: #2d3436;
-            --text: #333;
-            --text-light: #666;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
-        }
-
-        .dark-mode {
-            --light: #1a1a2e;
-            --dark: #f8f9fa;
-            --text: #e6e6e6;
-            --text-light: #b0b0b0;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Tajawal', 'Segoe UI', sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1a2a6c, #0a325c, #00b894); /* تحديث الألوان */
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            overflow:scroll;
-            position: relative;
-            padding: 20px;
-        }
-
-        @keyframes gradientBG {
-            0% {
-                background-position: 0% 50%
-            }
-
-            50% {
-                background-position: 100% 50%
-            }
-
-            100% {
-                background-position: 0% 50%
-            }
-        }
-
-        /* تأثيرات الخلفية المتحركة */
-        .bg-animation {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .bg-circle {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            animation: float 15s infinite linear;
-        }
-
-        .bg-circle:nth-child(1) {
-            width: 80px;
-            height: 80px;
-            top: 20%;
-            left: 10%;
-            animation-delay: 0s;
-        }
-
-        .bg-circle:nth-child(2) {
-            width: 150px;
-            height: 150px;
-            top: 60%;
-            left: 80%;
-            animation-delay: 2s;
-        }
-
-        .bg-circle:nth-child(3) {
-            width: 100px;
-            height: 100px;
-            top: 10%;
-            left: 70%;
-            animation-delay: 4s;
-        }
-
-        .bg-circle:nth-child(4) {
-            width: 120px;
-            height: 120px;
-            top: 80%;
-            left: 20%;
-            animation-delay: 6s;
-        }
-
-        .bg-circle:nth-child(5) {
-            width: 60px;
-            height: 60px;
-            top: 40%;
-            left: 50%;
-            animation-delay: 8s;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0) rotate(0deg);
-            }
-
-            50% {
-                transform: translateY(-20px) rotate(180deg);
-            }
-
-            100% {
-                transform: translateY(0) rotate(360deg);
-            }
-        }
-
-        .container {
-            display: flex;
-            width: 100%;
-            max-width: 1100px;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: var(--shadow);
-            overflow: hidden;
-            position: relative;
-            animation: fadeIn 1s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .welcome-section {
-            flex: 1;
-            background: linear-gradient(135deg, var(--primary), var(--secondary)); /* تحديث الألوان */
-            color: white;
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .welcome-section::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            animation: rotate 20s infinite linear;
-        }
-
-        @keyframes rotate {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .logo-container {
-            margin-bottom: 20px;
-            position: relative;
-            z-index: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-
-
-
-        @keyframes pulse {
-            0% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.05);
-            }
-
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        .logo {
-            width: 280px; /* تكبير الشعار */
-            height: auto;
-        }
-
-        .logo-text {
-            font-size: 32px;
-            font-weight: 800;
-            background: linear-gradient(135deg, white, #e1f0fa);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .welcome-section h1 {
-            font-size: 32px;
-            margin-bottom: 15px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .welcome-section p {
-            font-size: 18px;
-            line-height: 1.6;
-            max-width: 400px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .features {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 30px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .feature {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            border-radius: 10px;
-            width: 150px;
-            text-align: center;
-            backdrop-filter: blur(5px);
-            transition: var(--transition);
-        }
-
-        .feature:hover {
-            transform: translateY(-5px);
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        .feature i {
-            font-size: 24px;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .login-section {
-            flex: 1;
-            padding: 50px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .login-header h2 {
-            font-size: 28px;
-            color: var(--primary);
-            margin-bottom: 10px;
-        }
-
-        .login-header p {
-            color: var(--text-light);
-            font-size: 16px;
-        }
-
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-
-        .form-group label {
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .form-group label i {
-            color: var(--primary);
-        }
-
-        .form-group input {
-            padding: 15px 45px 15px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: var(--transition);
-            background-color: #f8f9fa;
-        }
-
-        .form-group input:focus {
-            border-color: var(--primary);
-            background-color: white;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(44, 62, 170, 0.2); /* تحديث اللون */
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 15px;
-            top: 42px;
-            color: var(--text-light);
-            font-size: 18px;
-        }
-
-        /* زر إظهار/إخفاء كلمة المرور */
-        .password-toggle {
-            position: absolute;
-            left: 15px;
-            top: 42px;
-            color: var(--text-light);
-            font-size: 18px;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .password-toggle:hover {
-            color: var(--primary);
-        }
-
-        .user-type-selector {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin: 15px 0;
-        }
-
-        .user-type-option {
-            background: #f8f9fa;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .user-type-option:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .user-type-option.selected {
-            background: rgba(44, 62, 170, 0.1); /* تحديث اللون */
-            border-color: var(--primary);
-        }
-
-        .user-type-option i {
-            font-size: 24px;
-            color: var(--primary);
-        }
-
-        .user-type-option p {
-            font-weight: 600;
-            color: var(--text);
-            margin: 0;
-        }
-
-        .login-button {
-            background: linear-gradient(135deg, var(--primary), var(--secondary)); /* تحديث الألوان */
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 10px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: 0 4px 15px rgba(44, 62, 170, 0.4); /* تحديث اللون */
-        }
-
-        .login-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(44, 62, 170, 0.6); /* تحديث اللون */
-        }
-
-        .login-button:active {
-            transform: translateY(0);
-        }
-
-        .additional-options {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        .remember-me {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .forgot-password {
-            color: var(--primary);
-            text-decoration: none;
-            transition: var(--transition);
-        }
-
-        .forgot-password:hover {
-            text-decoration: underline;
-        }
-
-        .language-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 600;
-            backdrop-filter: blur(5px);
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 10;
-        }
-
-        .language-toggle:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            color: var(--text-light);
-            font-size: 14px;
-        }
-
-        /* تصميم متجاوب */
-        @media (max-width: 968px) {
-            .container {
-                flex-direction: column;
-                max-width: 500px;
-            }
-
-            .welcome-section {
-                padding: 30px 20px;
-            }
-
-            .login-section {
-                padding: 30px 20px;
-            }
-
-            .user-type-selector {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .welcome-section h1 {
-                font-size: 24px;
-            }
-
-            .login-header h2 {
-                font-size: 24px;
-            }
-
-            .features {
-                gap: 10px;
-            }
-
-            .feature {
-                width: 130px;
-                padding: 10px;
-            }
-        }
-        .toast-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        body.rtl .toast-container {
-            left: 20px;
-            right: auto;
-        }
-        .toast {
-            padding: 12px 16px;
-            border-radius: 8px;
-            color: #fff;
-            box-shadow: var(--shadow);
-            animation: fadeIn 0.3s ease-out;
-            font-weight: 600;
-        }
-        .toast-success { background: #00b894; }
-        .toast-error { background: #e74c3c; }
-        .toast-info { background: #6c5ce7; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dt-unified-theme.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — DT Edu</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+  <style>
+    :root {
+      --clr-bg:        #060c1f;
+      --clr-panel:     linear-gradient(160deg,#0d1b3e 0%,#1a2d6b 55%,#0f2050 100%);
+      --clr-blue:      #4a6cf7;
+      --clr-purple:    #7c3aed;
+      --clr-glass:     rgba(255,255,255,0.93);
+      --clr-border:    rgba(74,108,247,0.18);
+      --clr-text:      #1e293b;
+      --clr-muted:     #64748b;
+      --radius:        16px;
+      --shadow-card:   0 24px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(74,108,247,0.10);
+      --anim:          0.28s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo','Tajawal','Segoe UI',sans-serif;
+      min-height: 100vh;
+      background: var(--clr-bg);
+      display: flex; align-items: center; justify-content: center;
+      overflow: auto;
+      position: relative;
+    }
+
+    /* ── Particle Canvas ─────────────────────────────────────────── */
+    #ptx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ── Language Toggle ─────────────────────────────────────────── */
+    #lang-btn {
+      position: fixed; top: 18px; left: 18px; z-index: 100;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 8px 16px; border-radius: 50px;
+      cursor: pointer; font-family: inherit; font-weight: 700;
+      display: flex; align-items: center; gap: 7px; font-size: 14px;
+      transition: background var(--anim);
+    }
+    #lang-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* ── Main Container ──────────────────────────────────────────── */
+    .wrap {
+      position: relative; z-index: 10;
+      display: flex;
+      width: min(1140px, 96vw);
+      min-height: 620px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
+      margin: 24px auto;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       LEFT  —  IoT Showcase Panel
+    ═══════════════════════════════════════════════════════════════ */
+    .showcase {
+      flex: 1.15;
+      background: var(--clr-panel);
+      padding: 40px 36px;
+      display: flex; flex-direction: column; gap: 22px;
+      position: relative; overflow: hidden;
+      color: #fff;
+    }
+    /* Rotating radial glow */
+    .showcase::before {
+      content:'';
+      position:absolute; top:-40%; left:-40%; width:180%; height:180%;
+      background: radial-gradient(ellipse at 50% 50%,rgba(74,108,247,0.18) 0%,transparent 68%);
+      animation: slowSpin 25s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes slowSpin {
+      from{transform:rotate(0deg)} to{transform:rotate(360deg)}
+    }
+
+    /* Logo row */
+    .sc-logo {
+      display:flex; align-items:center; gap:14px; position:relative; z-index:1;
+    }
+    .sc-logo img { width:54px; height:54px; border-radius:14px; box-shadow:0 4px 20px rgba(74,108,247,0.6); }
+    .sc-logo-text { font-size:28px; font-weight:900; letter-spacing:-0.5px; }
+    .sc-isef-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(74,108,247,0.25); border:1px solid rgba(74,108,247,0.5);
+      color:#a5b4fc; padding:4px 12px; border-radius:50px; font-size:12px; font-weight:700;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+    @keyframes badgePulse {
+      0%,100%{box-shadow:0 0 0 0 rgba(74,108,247,0.4)}
+      50%{box-shadow:0 0 0 6px rgba(74,108,247,0)}
+    }
+    .sc-isef-badge .dot {
+      width:7px;height:7px;border-radius:50%;background:#22c55e;
+      animation:livePulse 1.5s ease-out infinite;
+    }
+    @keyframes livePulse {
+      0%  {transform:scale(1);  box-shadow:0 0 0 0 rgba(34,197,94,.7)}
+      70% {transform:scale(1.1);box-shadow:0 0 0 7px rgba(34,197,94,0)}
+      100%{transform:scale(1);  box-shadow:0 0 0 0 rgba(34,197,94,0)}
+    }
+
+    /* Platform tagline */
+    .sc-tagline {
+      position:relative; z-index:1;
+      font-size:15px; color:rgba(255,255,255,0.75); line-height:1.6; max-width:360px;
+    }
+    .sc-tagline strong { color:#a5b4fc; }
+
+    /* Sensor Grid */
+    .sensor-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:12px;
+      position:relative; z-index:1;
+    }
+    .sensor-card {
+      background:rgba(255,255,255,0.07);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:14px; padding:14px 16px;
+      backdrop-filter:blur(6px);
+      transition:transform var(--anim), box-shadow var(--anim);
+    }
+    .sensor-card:hover {
+      transform:translateY(-3px);
+      box-shadow:0 8px 28px rgba(74,108,247,0.3);
+    }
+    .sc-label {
+      font-size:11px; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.6px; color:rgba(255,255,255,0.55); margin-bottom:6px;
+    }
+    .sc-val {
+      font-size:26px; font-weight:900; line-height:1; margin-bottom:8px;
+      font-variant-numeric:tabular-nums;
+    }
+    .sc-bar-track {
+      height:5px; background:rgba(255,255,255,0.12); border-radius:10px; overflow:hidden;
+    }
+    .sc-bar-fill {
+      height:100%; border-radius:10px;
+      transition:width 0.8s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    /* color themes per sensor */
+    .s-temp .sc-val    { color:#f97316; }
+    .s-temp .sc-bar-fill { background:linear-gradient(90deg,#f97316,#fb923c); }
+    .s-hum  .sc-val    { color:#38bdf8; }
+    .s-hum  .sc-bar-fill { background:linear-gradient(90deg,#38bdf8,#7dd3fc); }
+    .s-lux  .sc-val    { color:#facc15; }
+    .s-lux  .sc-bar-fill { background:linear-gradient(90deg,#facc15,#fde68a); }
+    .s-noise .sc-val   { color:#a78bfa; }
+    .s-noise .sc-bar-fill { background:linear-gradient(90deg,#a78bfa,#c4b5fd); }
+
+    /* Mini waveform */
+    .sc-wave { position:relative; z-index:1; height:50px; overflow:hidden; }
+    .sc-wave svg { width:100%; height:100%; }
+
+    /* Platform stats */
+    .sc-stats {
+      display:flex; gap:0; position:relative; z-index:1;
+      border:1px solid rgba(255,255,255,0.12); border-radius:14px; overflow:hidden;
+    }
+    .sc-stat {
+      flex:1; text-align:center; padding:12px 8px;
+      border-left:1px solid rgba(255,255,255,0.1);
+    }
+    .sc-stat:last-child { border-left:none; }
+    body.ltr .sc-stat:last-child { border-left:1px solid rgba(255,255,255,0.1); }
+    body.ltr .sc-stat:first-child { border-left:none; }
+    .sc-stat-num {
+      font-size:22px; font-weight:900; color:#a5b4fc;
+      display:block; font-variant-numeric:tabular-nums;
+    }
+    .sc-stat-lbl { font-size:11px; color:rgba(255,255,255,0.55); font-weight:600; }
+
+    /* Tech chips */
+    .sc-chips { display:flex; flex-wrap:wrap; gap:8px; position:relative; z-index:1; }
+    .sc-chip {
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14);
+      color:rgba(255,255,255,0.75); border-radius:50px; padding:5px 12px;
+      font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px;
+    }
+    .sc-chip i { color:#a5b4fc; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       RIGHT — Login Panel
+    ═══════════════════════════════════════════════════════════════ */
+    .login-panel {
+      flex:1;
+      background:#f0f4ff;
+      padding:44px 40px;
+      display:flex; flex-direction:column; justify-content:center; gap:0;
+      overflow-y:auto;
+    }
+
+    .lp-title {
+      font-size:26px; font-weight:900; color:var(--clr-text); margin-bottom:4px;
+      text-align:center;
+    }
+    .lp-sub { font-size:14px; color:var(--clr-muted); text-align:center; margin-bottom:20px; }
+
+    /* ── ISEF Quick Login ─────────────────────────── */
+    .quick-label {
+      font-size:12px; font-weight:700; color:var(--clr-muted); text-transform:uppercase;
+      letter-spacing:0.5px; text-align:center; margin-bottom:10px;
+    }
+    .quick-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:18px;
+    }
+    .quick-btn {
+      display:flex; flex-direction:column; align-items:center; gap:5px;
+      padding:11px 10px; border-radius:12px; border:2px solid transparent;
+      cursor:pointer; font-family:inherit; font-size:13px; font-weight:800;
+      transition:all var(--anim); position:relative; overflow:hidden;
+    }
+    .quick-btn::before {
+      content:''; position:absolute; inset:0;
+      background:rgba(255,255,255,0.15); opacity:0;
+      transition:opacity var(--anim);
+    }
+    .quick-btn:hover::before { opacity:1; }
+    .quick-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.2); }
+    .quick-btn:active { transform:translateY(0) scale(0.98); }
+    .quick-btn i { font-size:20px; }
+
+    .qb-admin    { background:linear-gradient(135deg,#1e3a8a,#3730a3); color:#fff; }
+    .qb-teacher  { background:linear-gradient(135deg,#065f46,#059669); color:#fff; }
+    .qb-student  { background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; }
+    .qb-parent   { background:linear-gradient(135deg,#b45309,#d97706); color:#fff; }
+
+    .quick-btn .qb-role  { font-size:11px; opacity:0.85; }
+    .quick-btn .qb-cred  { font-size:11px; opacity:0.65; letter-spacing:-0.2px; }
+
+    /* Divider */
+    .divider {
+      display:flex; align-items:center; gap:10px; margin:0 0 16px;
+      color:var(--clr-muted); font-size:13px;
+    }
+    .divider::before,.divider::after {
+      content:''; flex:1; height:1px; background:rgba(100,116,139,0.25);
+    }
+
+    /* User type selector */
+    .ut-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:18px;
+    }
+    .ut-opt {
+      background:#fff; border:2px solid #e2e8f0; border-radius:10px;
+      padding:10px 4px; text-align:center; cursor:pointer;
+      transition:all var(--anim); display:flex; flex-direction:column; align-items:center; gap:5px;
+    }
+    .ut-opt:hover { border-color:var(--clr-blue); background:#eff6ff; }
+    .ut-opt.selected {
+      border-color:var(--clr-blue); background:#eff6ff;
+      box-shadow:0 0 0 3px rgba(74,108,247,0.15);
+    }
+    .ut-opt i { font-size:18px; color:var(--clr-blue); }
+    .ut-opt span { font-size:12px; font-weight:700; color:var(--clr-text); }
+
+    /* Form fields */
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .form-group label {
+      font-size:13px; font-weight:700; color:var(--clr-text);
+      display:flex; align-items:center; gap:7px;
+    }
+    .form-group label i { color:var(--clr-blue); }
+    .input-wrap { position:relative; }
+    .input-wrap input {
+      width:100%; padding:13px 44px 13px 14px;
+      border:2px solid #e2e8f0; border-radius:10px;
+      font-size:15px; font-family:inherit; color:var(--clr-text);
+      background:#fff; transition:all var(--anim); outline:none;
+    }
+    .input-wrap input:focus {
+      border-color:var(--clr-blue);
+      box-shadow:0 0 0 3px rgba(74,108,247,0.18);
+    }
+    .input-icon {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      color:var(--clr-muted); font-size:16px; pointer-events:none;
+    }
+    body.ltr .input-icon { right:auto; left:14px; }
+    .pw-toggle {
+      position:absolute; left:14px; top:50%; transform:translateY(-50%);
+      color:var(--clr-muted); font-size:16px; cursor:pointer;
+      background:none; border:none; padding:0; line-height:1;
+    }
+    body.ltr .pw-toggle { left:auto; right:14px; }
+    .pw-toggle:hover { color:var(--clr-blue); }
+
+    .form-row {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:16px; font-size:13px;
+    }
+    .remember { display:flex; align-items:center; gap:7px; color:var(--clr-muted); cursor:pointer; }
+    .remember input[type=checkbox] { accent-color:var(--clr-blue); width:15px; height:15px; }
+    .forgot { color:var(--clr-blue); font-weight:700; cursor:pointer; text-decoration:none; }
+    .forgot:hover { text-decoration:underline; }
+
+    .login-btn {
+      width:100%; padding:15px; border:none; border-radius:12px; cursor:pointer;
+      font-family:inherit; font-size:16px; font-weight:800; color:#fff;
+      background:linear-gradient(135deg,var(--clr-blue),var(--clr-purple));
+      box-shadow:0 4px 20px rgba(74,108,247,0.45);
+      transition:all var(--anim); display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .login-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(74,108,247,0.6); }
+    .login-btn:active { transform:translateY(0) scale(0.98); }
+    .login-btn:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+
+    .lp-footer {
+      text-align:center; margin-top:18px; font-size:12px; color:var(--clr-muted);
+    }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
+    #toast-box {
+      position:fixed; top:20px; right:20px; z-index:9999;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    body.ltr #toast-box { right:auto; left:20px; }
+    .toast {
+      padding:12px 18px; border-radius:10px; color:#fff; font-weight:700;
+      font-size:14px; font-family:inherit;
+      box-shadow:0 4px 20px rgba(0,0,0,0.25);
+      animation:toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)}
+    }
+    .toast-success { background:linear-gradient(135deg,#059669,#10b981); }
+    .toast-error   { background:linear-gradient(135deg,#dc2626,#ef4444); }
+    .toast-info    { background:linear-gradient(135deg,#2563eb,#4f46e5); }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width:900px) {
+      .wrap { flex-direction:column; }
+      .showcase { padding:28px 24px; gap:16px; }
+      .sensor-grid { grid-template-columns:repeat(2,1fr); }
+      .login-panel { padding:28px 24px; }
+    }
+    @media (max-width:540px) {
+      .ut-grid { grid-template-columns:repeat(2,1fr); }
+      .sc-stats { flex-wrap:wrap; }
+      .sc-stat { min-width:50%; border-left:none; border-top:1px solid rgba(255,255,255,0.1); }
+    }
+
+    /* LTR mirror fixes */
+    body.ltr .sc-stat { border-left:none; border-right:1px solid rgba(255,255,255,0.1); }
+    body.ltr .sc-stat:last-child { border-right:none; }
+  </style>
 </head>
-
 <body>
-    <!-- خلفية متحركة -->
-    <div class="bg-animation">
-        <div class="bg-circle"></div>
-        <div class="bg-circle"></div>
-        <div class="bg-circle"></div>
-        <div class="bg-circle"></div>
-        <div class="bg-circle"></div>
+
+<!-- Particle canvas background -->
+<canvas id="ptx"></canvas>
+
+<!-- Language toggle -->
+<button id="lang-btn">
+  <i class="fas fa-language"></i>
+  <span id="lang-text">English</span>
+</button>
+
+<div class="wrap">
+
+  <!-- ═══ LEFT: IoT Showcase ═══ -->
+  <div class="showcase">
+
+    <!-- Logo + badge -->
+    <div class="sc-logo">
+      <img src="logo.png" alt="DT Edu">
+      <div>
+        <div class="sc-logo-text">DT Edu</div>
+        <div class="sc-isef-badge">
+          <span class="dot"></span>
+          <span id="sc-isef-lbl">الفصل الذكي المتصل — ISEF 2025</span>
+        </div>
+      </div>
     </div>
 
-    <button id="language-toggle" class="language-toggle">
-        <i class="fas fa-language"></i>
-        <span id="language-text">English</span>
-    </button>
-
-    <div class="container">
-        <div class="welcome-section">
-            <div class="logo-container">
-                <div class="logo-wrapper">
-                    <!-- الشعار داخل دائرة بيضاء -->
-                    <img src="logo.png" class="logo" alt="DT Edu Logo">
-                </div>
-                <div class="logo-text">DT Edu</div>
-            </div>
-            <h1 id="welcome-title">مرحباً بك في نظام DT Edu</h1>
-            <p id="welcome-subtitle">منصة التعليم التفاعلي المتكاملة لتجربة تعليمية استثنائية</p>
-
-            <div class="features">
-                <div class="feature">
-                    <i class="fas fa-graduation-cap"></i>
-                    <span id="feature1">تعليم تفاعلي</span>
-                </div>
-                <div class="feature">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <span id="feature2">معلمون متميزون</span>
-                </div>
-                <div class="feature">
-                    <i class="fas fa-laptop-code"></i>
-                    <span id="feature3">منصة ذكية</span>
-                </div>
-                <div class="feature">
-                    <i class="fas fa-chart-line"></i>
-                    <span id="feature4">تتبع التقدم</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="login-section">
-            <div class="login-header">
-                <h2 id="login-title">تسجيل الدخول</h2>
-                <p id="login-subtitle">الرجاء إدخال بيانات الدخول الخاصة بك</p>
-            </div>
-
-            <div class="user-type-selector">
-                <div class="user-type-option" data-type="student">
-                    <i class="fas fa-user-graduate"></i>
-                    <p id="student-text">طالب</p>
-                </div>
-                <div class="user-type-option" data-type="teacher">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <p id="teacher-text">معلم</p>
-                </div>
-                <div class="user-type-option" data-type="admin">
-                    <i class="fas fa-user-tie"></i>
-                    <p id="admin-text">مدير</p>
-                </div>
-                <div class="user-type-option" data-type="parent">
-                    <i class="fas fa-user-friends"></i>
-                    <p id="parent-text">ولي أمر</p>
-                </div>
-            </div>
-
-            <form class="login-form" id="login-form">
-                <div class="form-group">
-                    <label for="username"><i class="fas fa-user"></i> <span id="username-label">البريد الإلكتروني أو الاسم</span></label>
-                    <input type="text" id="username" name="username" placeholder="أدخل البريد الإلكتروني أو الاسم" required>
-                    <div class="input-icon">
-                        <i class="fas fa-user"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="password"><i class="fas fa-lock"></i> <span id="password-label">كلمة
-                            المرور</span></label>
-                    <input type="password" id="password" name="password" required>
-                    <div class="input-icon">
-                        
-                    </div>
-                    <div class="password-toggle" id="password-toggle">
-                        <i class="fas fa-eye"></i>
-                    </div>
-                </div>
-
-                <div class="additional-options">
-                    <div class="remember-me">
-                        <input type="checkbox" id="remember">
-                        <label for="remember" id="remember-label">تذكرني</label>
-                    </div>
-                    <a href="#" class="forgot-password" id="forgot-password">نسيت كلمة المرور؟</a>
-                </div>
-
-                <button type="submit" class="login-button" id="login-button">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span id="login-button-text">تسجيل الدخول</span>
-                </button>
-            </form>
-
-            <div class="footer">
-                <p id="footer-text">© 2025 DT Edu - جميع الحقوق محفوظة</p>
-            </div>
-        </div>
+    <!-- Tagline -->
+    <div class="sc-tagline" id="sc-tagline">
+      منصة التوأم الرقمي التعليمية — تربط <strong>حساسات ESP32</strong> الحقيقية بلوحات التحكم الذكية في الوقت الفعلي
     </div>
-    <div id="toast-container" class="toast-container"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
-    <script src="db.js"></script>
-    <script src="core.js"></script>
-    <script>
-        // بيانات المستخدمين الثابتة (للتوافق مع النظام القديم)
-        const staticUsers = [
-            // مدير
-            { username: "admin", password: "admin123", type: "admin", name: "مدير النظام", nameEn: "System Administrator" },
+    <!-- Live sensor readings -->
+    <div class="sensor-grid">
+      <div class="sensor-card s-temp">
+        <div class="sc-label"><i class="fas fa-thermometer-half"></i> <span id="sl-temp">درجة الحرارة</span></div>
+        <div class="sc-val"><span id="sv-temp">24.3</span>°C</div>
+        <div class="sc-bar-track"><div class="sc-bar-fill" id="sb-temp" style="width:48%"></div></div>
+      </div>
+      <div class="sensor-card s-hum">
+        <div class="sc-label"><i class="fas fa-tint"></i> <span id="sl-hum">الرطوبة</span></div>
+        <div class="sc-val"><span id="sv-hum">63.2</span>%</div>
+        <div class="sc-bar-track"><div class="sc-bar-fill" id="sb-hum" style="width:63%"></div></div>
+      </div>
+      <div class="sensor-card s-lux">
+        <div class="sc-label"><i class="fas fa-sun"></i> <span id="sl-lux">الإضاءة</span></div>
+        <div class="sc-val"><span id="sv-lux">815</span> <small style="font-size:14px">lux</small></div>
+        <div class="sc-bar-track"><div class="sc-bar-fill" id="sb-lux" style="width:68%"></div></div>
+      </div>
+      <div class="sensor-card s-noise">
+        <div class="sc-label"><i class="fas fa-volume-up"></i> <span id="sl-noise">الضوضاء</span></div>
+        <div class="sc-val"><span id="sv-noise">47.8</span> <small style="font-size:14px">dB</small></div>
+        <div class="sc-bar-track"><div class="sc-bar-fill" id="sb-noise" style="width:40%"></div></div>
+      </div>
+    </div>
 
-            // المعلمين (تحديث حسب طلب العميل)
-            { username: "عربي", password: "Arabi123", type: "teacher", name: "معلم اللغة العربية", nameEn: "Arabic Teacher", subject: "arabic" },
-            { username: "إنجليزي", password: "English123", type: "teacher", name: "معلم اللغة الإنجليزية", nameEn: "English Teacher", subject: "english" },
-            { username: "علوم", password: "Science123", type: "teacher", name: "معلم العلوم", nameEn: "Science Teacher", subject: "science" },
-            { username: "رياضة", password: "Math123", type: "teacher", name: "معلم الرياضيات", nameEn: "Math Teacher", subject: "math" },
-            { username: "تاريخ", password: "History123", type: "teacher", name: "معلم التاريخ", nameEn: "History Teacher", subject: "history" },
+    <!-- Animated waveform -->
+    <div class="sc-wave">
+      <svg viewBox="0 0 400 50" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path id="wave-path" fill="none" stroke="rgba(165,180,252,0.5)" stroke-width="2.5"
+          d="M0,25 C20,15 40,35 60,25 C80,15 100,35 120,25 C140,15 160,35 180,25 C200,15 220,35 240,25 C260,15 280,35 300,25 C320,15 340,35 360,25 C380,15 400,25 400,25"/>
+      </svg>
+    </div>
 
-            // الطلاب (12 طالب)
-            { username: "student1", password: "student123", type: "student", name: "أحمد الطالب", nameEn: "Ahmed Student" },
-            { username: "student2", password: "student123", type: "student", name: "محمد الطالب", nameEn: "Mohamed Student" },
-            { username: "student3", password: "student123", type: "student", name: "علي الطالب", nameEn: "Ali Student" },
-            { username: "student4", password: "student123", type: "student", name: "حسن الطالب", nameEn: "Hassan Student" },
-            { username: "student5", password: "student123", type: "student", name: "محمود الطالب", nameEn: "Mahmoud Student" },
-            { username: "student6", password: "student123", type: "student", name: "يوسف الطالب", nameEn: "Youssef Student" },
-            { username: "student7", password: "student123", type: "student", name: "خالد الطالب", nameEn: "Khaled Student" },
-            { username: "student8", password: "student123", type: "student", name: "سعيد الطالب", nameEn: "Saeed Student" },
-            { username: "student9", password: "student123", type: "student", name: "طارق الطالب", nameEn: "Tariq Student" },
-            { username: "student10", password: "student123", type: "student", name: "ياسر الطالب", nameEn: "Yasser Student" },
-            { username: "student11", password: "student123", type: "student", name: "وليد الطالب", nameEn: "Waleed Student" },
-            { username: "student12", password: "student123", type: "student", name: "عمرو الطالب", nameEn: "Amr Student" },
+    <!-- Platform stats -->
+    <div class="sc-stats">
+      <div class="sc-stat">
+        <span class="sc-stat-num" id="st-students">60</span>
+        <span class="sc-stat-lbl" id="stl-students">طالب</span>
+      </div>
+      <div class="sc-stat">
+        <span class="sc-stat-num" id="st-teachers">5</span>
+        <span class="sc-stat-lbl" id="stl-teachers">معلم</span>
+      </div>
+      <div class="sc-stat">
+        <span class="sc-stat-num" id="st-classes">3</span>
+        <span class="sc-stat-lbl" id="stl-classes">فصول</span>
+      </div>
+      <div class="sc-stat">
+        <span class="sc-stat-num" id="st-subjects">5</span>
+        <span class="sc-stat-lbl" id="stl-subjects">مواد</span>
+      </div>
+    </div>
 
-            // أولياء الأمور (12 ولي أمر)
-            { username: "parent1", password: "parent123", type: "parent", name: "أحمد ولي الأمر", nameEn: "Ahmed Parent" },
-            { username: "parent2", password: "parent123", type: "parent", name: "محمد ولي الأمر", nameEn: "Mohamed Parent" },
-            { username: "parent3", password: "parent123", type: "parent", name: "علي ولي الأمر", nameEn: "Ali Parent" },
-            { username: "parent4", password: "parent123", type: "parent", name: "حسن ولي الأمر", nameEn: "Hassan Parent" },
-            { username: "parent5", password: "parent123", type: "parent", name: "محمود ولي الأمر", nameEn: "Mahmoud Parent" },
-            { username: "parent6", password: "parent123", type: "parent", name: "يوسف ولي الأمر", nameEn: "Youssef Parent" },
-            { username: "parent7", password: "parent123", type: "parent", name: "خالد ولي الأمر", nameEn: "Khaled Parent" },
-            { username: "parent8", password: "parent123", type: "parent", name: "سعيد ولي الأمر", nameEn: "Saeed Parent" },
-            { username: "parent9", password: "parent123", type: "parent", name: "طارق ولي الأمر", nameEn: "Tariq Parent" },
-            { username: "parent10", password: "parent123", type: "parent", name: "ياسر ولي الأمر", nameEn: "Yasser Parent" },
-            { username: "parent11", password: "parent123", type: "parent", name: "وليد ولي الأمر", nameEn: "Waleed Parent" },
-            { username: "parent12", password: "parent123", type: "parent", name: "عمرو ولي الأمر", nameEn: "Amr Parent" }
-        ];
+    <!-- Tech chips -->
+    <div class="sc-chips">
+      <span class="sc-chip"><i class="fas fa-microchip"></i> ESP32</span>
+      <span class="sc-chip"><i class="fas fa-database"></i> IndexedDB</span>
+      <span class="sc-chip"><i class="fas fa-cube"></i> Three.js</span>
+      <span class="sc-chip"><i class="fas fa-chart-area"></i> Chart.js</span>
+      <span class="sc-chip"><i class="fas fa-network-wired"></i> IoT Bridge</span>
+    </div>
 
-        // متغير اللغة الحالية
-        let currentLanguage = localStorage.getItem('currentLanguage') || 'ar';
+  </div><!-- /showcase -->
 
-        // نوع المستخدم المحدد
-        let selectedUserType = 'student';
+  <!-- ═══ RIGHT: Login Panel ═══ -->
+  <div class="login-panel">
 
-        // تحديث اتجاه الصفحة عند تحميلها
-        document.body.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+    <div class="lp-title" id="lp-title">تسجيل الدخول</div>
+    <div class="lp-sub" id="lp-sub">الرجاء إدخال بيانات الدخول الخاصة بك</div>
 
-        // إعداد زر إظهار/إخفاء كلمة المرور
-        document.getElementById('password-toggle').addEventListener('click', function() {
-            const passwordInput = document.getElementById('password');
-            const icon = this.querySelector('i');
-            
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
-        });
+    <!-- ISEF quick login -->
+    <div class="quick-label" id="ql-label">🏆 دخول سريع للعرض التجريبي (ISEF)</div>
+    <div class="quick-grid">
+      <button class="quick-btn qb-admin"   onclick="quickLogin('admin')">
+        <i class="fas fa-user-tie"></i>
+        <span class="qb-role" id="ql-admin">مدير النظام</span>
+        <span class="qb-cred">admin / admin123</span>
+      </button>
+      <button class="quick-btn qb-teacher" onclick="quickLogin('teacher')">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span class="qb-role" id="ql-teacher">معلم العلوم</span>
+        <span class="qb-cred">علوم / Science123</span>
+      </button>
+      <button class="quick-btn qb-student" onclick="quickLogin('student')">
+        <i class="fas fa-user-graduate"></i>
+        <span class="qb-role" id="ql-student">طالب</span>
+        <span class="qb-cred">student1 / student123</span>
+      </button>
+      <button class="quick-btn qb-parent"  onclick="quickLogin('parent')">
+        <i class="fas fa-user-friends"></i>
+        <span class="qb-role" id="ql-parent">ولي أمر</span>
+        <span class="qb-cred">parent1 / parent123</span>
+      </button>
+    </div>
 
-        // إعداد زر تغيير اللغة
-        document.getElementById('language-toggle').addEventListener('click', function () {
-            // تبديل اللغة
-            currentLanguage = currentLanguage === 'ar' ? 'en' : 'ar';
+    <div class="divider"><span id="div-text">أو سجّل دخولك يدوياً</span></div>
 
-            // تحديث اتجاه الصفحة
-            document.body.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+    <!-- User type selector -->
+    <div class="ut-grid" id="ut-grid">
+      <div class="ut-opt selected" data-type="student">
+        <i class="fas fa-user-graduate"></i>
+        <span id="ut-student">طالب</span>
+      </div>
+      <div class="ut-opt" data-type="teacher">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span id="ut-teacher">معلم</span>
+      </div>
+      <div class="ut-opt" data-type="admin">
+        <i class="fas fa-user-tie"></i>
+        <span id="ut-admin">مدير</span>
+      </div>
+      <div class="ut-opt" data-type="parent">
+        <i class="fas fa-user-friends"></i>
+        <span id="ut-parent">ولي أمر</span>
+      </div>
+    </div>
 
-            // تحديث نص الزر
-            document.getElementById('language-text').textContent = currentLanguage === 'ar' ? 'English' : 'العربية';
+    <!-- Form -->
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label for="username">
+          <i class="fas fa-user"></i>
+          <span id="lbl-username">اسم المستخدم أو البريد الإلكتروني</span>
+        </label>
+        <div class="input-wrap">
+          <input type="text" id="username" name="username" autocomplete="username"
+            placeholder="أدخل اسم المستخدم" required>
+          <span class="input-icon"><i class="fas fa-user"></i></span>
+        </div>
+      </div>
 
-            // تحديث جميع النصوص
-            updateLanguage();
-        });
+      <div class="form-group">
+        <label for="password">
+          <i class="fas fa-lock"></i>
+          <span id="lbl-password">كلمة المرور</span>
+        </label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password"
+            placeholder="أدخل كلمة المرور" required>
+          <span class="input-icon"><i class="fas fa-lock"></i></span>
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="إظهار/إخفاء كلمة المرور">
+            <i class="fas fa-eye" id="pw-icon"></i>
+          </button>
+        </div>
+      </div>
 
-        // تحديث النصوص حسب اللغة الحالية
-        function updateLanguage() {
-            const translations = {
-                'ar': {
-                    'welcome-title': 'مرحباً بك في نظام DT Edu',
-                    'welcome-subtitle': 'منصة التعليم التفاعلي المتكاملة لتجربة تعليمية استثنائية',
-                    'login-title': 'تسجيل الدخول',
-                    'login-subtitle': 'الرجاء إدخال بيانات الدخول الخاصة بك',
-                    'username-label': 'البريد الإلكتروني أو الاسم',
-                    'password-label': 'كلمة المرور',
-                    'remember-label': 'تذكرني',
-                    'forgot-password': 'نسيت كلمة المرور؟',
-                    'login-button-text': 'تسجيل الدخول',
-                    'student-text': 'طالب',
-                    'teacher-text': 'معلم',
-                    'admin-text': 'مدير',
-                    'parent-text': 'ولي أمر',
-                    'footer-text': '© 2025 DT Edu - جميع الحقوق محفوظة',
-                    'feature1': 'تعليم تفاعلي',
-                    'feature2': 'معلمون متميزون',
-                    'feature3': 'منصة ذكية',
-                    'feature4': 'تتبع التقدم'
-                },
-                'en': {
-                    'welcome-title': 'Welcome to DT Edu System',
-                    'welcome-subtitle': 'Integrated interactive education platform for an exceptional learning experience',
-                    'login-title': 'Login',
-                    'login-subtitle': 'Please enter your login credentials',
-                    'username-label': 'Email or Name',
-                    'password-label': 'Password',
-                    'remember-label': 'Remember me',
-                    'forgot-password': 'Forgot password?',
-                    'login-button-text': 'Login',
-                    'student-text': 'Student',
-                    'teacher-text': 'Teacher',
-                    'admin-text': 'Principal',
-                    'parent-text': 'Parent',
-                    'footer-text': '© 2025 DT Edu - All Rights Reserved',
-                    'feature1': 'Interactive Learning',
-                    'feature2': 'Expert Teachers',
-                    'feature3': 'Smart Platform',
-                    'feature4': 'Progress Tracking'
-                }
-            };
+      <div class="form-row">
+        <label class="remember">
+          <input type="checkbox" id="remember">
+          <span id="lbl-remember">تذكرني</span>
+        </label>
+        <a href="#" class="forgot" id="lbl-forgot">نسيت كلمة المرور؟</a>
+      </div>
 
-            // تطبيق الترجمات
-            Object.keys(translations[currentLanguage]).forEach(key => {
-                const element = document.getElementById(key);
-                if (element) {
-                    element.textContent = translations[currentLanguage][key];
-                }
-            });
+      <button type="submit" class="login-btn" id="login-btn">
+        <i class="fas fa-sign-in-alt" id="btn-icon"></i>
+        <span id="btn-text">تسجيل الدخول</span>
+      </button>
+    </form>
+
+    <div class="lp-footer">
+      <p id="lp-footer">© 2025 DT Edu — جميع الحقوق محفوظة</p>
+    </div>
+
+  </div><!-- /login-panel -->
+
+</div><!-- /wrap -->
+
+<div id="toast-box"></div>
+
+<script src="db.js"></script>
+<script src="core.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   STATIC USERS (match db.js names)
+════════════════════════════════════════════════════════════════ */
+const staticUsers = [
+  // Admin
+  { username:"admin",   password:"admin123", type:"admin",   name:"مدير النظام",        nameEn:"System Administrator" },
+  // Teachers
+  { username:"علوم",    password:"Science123",  type:"teacher", name:"أ. ياسمين طارق",   nameEn:"Ms. Yasmin Tarek",   subject:"science" },
+  { username:"رياضة",   password:"Math123",     type:"teacher", name:"أ. كريم محمد",      nameEn:"Mr. Karim Mohamed",  subject:"math"    },
+  { username:"عربي",    password:"Arabi123",    type:"teacher", name:"أ. سامي الجوهري",   nameEn:"Mr. Sami Al-Jawhari",subject:"arabic"  },
+  { username:"إنجليزي", password:"English123",  type:"teacher", name:"أ. ريم الشريف",    nameEn:"Ms. Reem Al-Shareef",subject:"english" },
+  { username:"تاريخ",   password:"History123",  type:"teacher", name:"أ. نورهان سيد",    nameEn:"Ms. Nourhan Sayed",  subject:"history" },
+  // Students (60 total; login with student1-student12 covers demo)
+  { username:"student1",  password:"student123", type:"student", name:"أحمد محمد علي",      nameEn:"Ahmed Mohamed Ali"    },
+  { username:"student2",  password:"student123", type:"student", name:"محمد أحمد حسن",      nameEn:"Mohamed Ahmed Hassan" },
+  { username:"student3",  password:"student123", type:"student", name:"علي حسن محمود",      nameEn:"Ali Hassan Mahmoud"   },
+  { username:"student4",  password:"student123", type:"student", name:"حسن علي إبراهيم",    nameEn:"Hassan Ali Ibrahim"   },
+  { username:"student5",  password:"student123", type:"student", name:"محمود إبراهيم سالم", nameEn:"Mahmoud Ibrahim Salem"},
+  { username:"student6",  password:"student123", type:"student", name:"يوسف سالم عمر",      nameEn:"Youssef Salem Omar"   },
+  { username:"student7",  password:"student123", type:"student", name:"خالد عمر يوسف",      nameEn:"Khaled Omar Youssef"  },
+  { username:"student8",  password:"student123", type:"student", name:"سعيد يوسف خالد",     nameEn:"Saeed Youssef Khaled" },
+  { username:"student9",  password:"student123", type:"student", name:"طارق خالد سعيد",     nameEn:"Tariq Khaled Saeed"   },
+  { username:"student10", password:"student123", type:"student", name:"ياسر سعيد طارق",     nameEn:"Yasser Saeed Tariq"   },
+  { username:"student11", password:"student123", type:"student", name:"وليد طارق ياسر",     nameEn:"Waleed Tariq Yasser"  },
+  { username:"student12", password:"student123", type:"student", name:"عمرو ياسر وليد",     nameEn:"Amr Yasser Waleed"    },
+  // Parents
+  { username:"parent1",  password:"parent123", type:"parent", name:"محمد علي أحمد",      nameEn:"Mohamed Ali Ahmed"    },
+  { username:"parent2",  password:"parent123", type:"parent", name:"أحمد حسن محمد",      nameEn:"Ahmed Hassan Mohamed" },
+  { username:"parent3",  password:"parent123", type:"parent", name:"حسن محمود علي",      nameEn:"Hassan Mahmoud Ali"   },
+  { username:"parent4",  password:"parent123", type:"parent", name:"علي إبراهيم حسن",    nameEn:"Ali Ibrahim Hassan"   },
+  { username:"parent5",  password:"parent123", type:"parent", name:"إبراهيم سالم محمود", nameEn:"Ibrahim Salem Mahmoud"},
+  { username:"parent6",  password:"parent123", type:"parent", name:"سالم عمر يوسف",      nameEn:"Salem Omar Youssef"   },
+  { username:"parent7",  password:"parent123", type:"parent", name:"عمر يوسف خالد",      nameEn:"Omar Youssef Khaled"  },
+  { username:"parent8",  password:"parent123", type:"parent", name:"يوسف خالد سعيد",     nameEn:"Youssef Khaled Saeed" },
+  { username:"parent9",  password:"parent123", type:"parent", name:"خالد سعيد طارق",     nameEn:"Khaled Saeed Tariq"   },
+  { username:"parent10", password:"parent123", type:"parent", name:"سعيد طارق ياسر",     nameEn:"Saeed Tariq Yasser"   },
+  { username:"parent11", password:"parent123", type:"parent", name:"طارق ياسر وليد",     nameEn:"Tariq Yasser Waleed"  },
+  { username:"parent12", password:"parent123", type:"parent", name:"ياسر وليد عمرو",     nameEn:"Yasser Waleed Amr"    }
+];
+
+/* ════════════════════════════════════════════════════════════════
+   PARTICLE BACKGROUND
+════════════════════════════════════════════════════════════════ */
+(function(){
+  const cv = document.getElementById('ptx');
+  const cx = cv.getContext('2d');
+  let W, H, pts;
+
+  function resize(){
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function mkPt(){
+    return {
+      x: Math.random()*W, y: Math.random()*H,
+      vx:(Math.random()-.5)*.45, vy:(Math.random()-.5)*.45,
+      r: Math.random()*1.6+.6,
+      a: Math.random()*.7+.15
+    };
+  }
+  pts = Array.from({length:88}, mkPt);
+
+  function tick(){
+    cx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx=-p.vx;
+      if(p.y<0||p.y>H) p.vy=-p.vy;
+      cx.beginPath();
+      cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(165,180,252,${p.a})`;
+      cx.fill();
+    });
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){
+          cx.beginPath();
+          cx.moveTo(pts[i].x,pts[i].y);
+          cx.lineTo(pts[j].x,pts[j].y);
+          cx.strokeStyle=`rgba(74,108,247,${0.18*(1-d/120)})`;
+          cx.lineWidth=1;
+          cx.stroke();
         }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
 
-        // إعداد اختيار نوع المستخدم
-        document.querySelectorAll('.user-type-option').forEach(option => {
-            option.addEventListener('click', function () {
-                // إزالة الفئة المحددة من جميع الخيارات
-                document.querySelectorAll('.user-type-option').forEach(opt => {
-                    opt.classList.remove('selected');
-                });
+/* ════════════════════════════════════════════════════════════════
+   LIVE SENSOR SIMULATION
+════════════════════════════════════════════════════════════════ */
+(function(){
+  let t=0;
+  const paths=[];
+  const W_PATH=400;
+  function waveTick(){
+    t+=0.025;
+    // Temperature 22.5–25.5°C
+    const temp = (24 + Math.sin(t)*1.4).toFixed(1);
+    // Humidity 59–67%
+    const hum  = (63 + Math.sin(t*.7+1)*4).toFixed(1);
+    // Light 720–900 lux
+    const lux  = Math.round(810 + Math.sin(t*.4+2)*90);
+    // Noise 42–54 dB
+    const noise= (48 + Math.sin(t*1.1+0.5)*6).toFixed(1);
 
-                // إضافة الفئة المحددة إلى الخيار المحدد
-                this.classList.add('selected');
+    setText('sv-temp',  temp);
+    setText('sv-hum',   hum);
+    setText('sv-lux',   lux);
+    setText('sv-noise', noise);
 
-                // تخزين نوع المستخدم المحدد
-                selectedUserType = this.getAttribute('data-type');
-            });
-        });
+    // bar widths (% of meaningful range)
+    setBar('sb-temp',  (temp-20)/(40-20)*100);
+    setBar('sb-hum',   hum);
+    setBar('sb-lux',   lux/1200*100);
+    setBar('sb-noise', noise/100*100);
 
-        // دالة للبحث عن المستخدم في IndexedDB أو المستخدمين الثابتين
-        async function authenticateUser(loginValue, password) {
-            try {
-                // فتح قاعدة البيانات
-                await db.open();
+    // Update SVG waveform
+    const svg = document.getElementById('wave-path');
+    if(svg){
+      const pts=[];
+      for(let x=0;x<=W_PATH;x+=10){
+        const y = 25 + Math.sin(x/40 + t)*9 + Math.sin(x/22 + t*1.5)*4;
+        pts.push(`${x},${y.toFixed(1)}`);
+      }
+      svg.setAttribute('d','M'+pts.join(' L'));
+    }
 
-                // البحث في IndexedDB بالبريد الإلكتروني أو الاسم
-                // البحث أولاً بالبريد الإلكتروني
-                let dbUser = await db.users
-                    .where('email')
-                    .equals(loginValue)
-                    .first();
+    requestAnimationFrame(waveTick);
+  }
+  function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+  function setBar(id,pct){ const el=document.getElementById(id); if(el) el.style.width=Math.min(100,Math.max(0,pct))+'%'; }
+  waveTick();
+})();
 
-                // إذا لم يتم العثور عليه بالبريد، البحث بالاسم
-                if (!dbUser) {
-                    const allUsers = await db.users.toArray();
-                    dbUser = allUsers.find(user => 
-                        user.name && user.name.trim().toLowerCase() === loginValue.trim().toLowerCase()
-                    );
-                }
+/* ════════════════════════════════════════════════════════════════
+   LANGUAGE
+════════════════════════════════════════════════════════════════ */
+let lang = localStorage.getItem('currentLanguage')||'ar';
 
-                // التحقق من كلمة المرور والحالة
-                if (dbUser && dbUser.password === password) {
-                    // التحقق من حالة المستخدم (يجب أن يكون نشطاً أو غير محدد)
-                    if (dbUser.status && dbUser.status !== 'active' && dbUser.status !== 'pending') {
-                        return null; // المستخدم غير نشط
-                    }
+const TR = {
+  ar:{
+    'lp-title':'تسجيل الدخول',
+    'lp-sub':'الرجاء إدخال بيانات الدخول الخاصة بك',
+    'ql-label':'🏆 دخول سريع للعرض التجريبي (ISEF)',
+    'ql-admin':'مدير النظام', 'ql-teacher':'معلم العلوم',
+    'ql-student':'طالب',      'ql-parent':'ولي أمر',
+    'div-text':'أو سجّل دخولك يدوياً',
+    'ut-student':'طالب','ut-teacher':'معلم','ut-admin':'مدير','ut-parent':'ولي أمر',
+    'lbl-username':'اسم المستخدم أو البريد الإلكتروني',
+    'lbl-password':'كلمة المرور',
+    'lbl-remember':'تذكرني', 'lbl-forgot':'نسيت كلمة المرور؟',
+    'btn-text':'تسجيل الدخول',
+    'lp-footer':'© 2025 DT Edu — جميع الحقوق محفوظة',
+    'sc-isef-lbl':'الفصل الذكي المتصل — ISEF 2025',
+    'sc-tagline':'منصة التوأم الرقمي التعليمية — تربط <strong>حساسات ESP32</strong> الحقيقية بلوحات التحكم الذكية في الوقت الفعلي',
+    'sl-temp':'درجة الحرارة','sl-hum':'الرطوبة','sl-lux':'الإضاءة','sl-noise':'الضوضاء',
+    'stl-students':'طالب','stl-teachers':'معلم','stl-classes':'فصول','stl-subjects':'مواد',
+    'lang-btn':'English'
+  },
+  en:{
+    'lp-title':'Sign In',
+    'lp-sub':'Please enter your login credentials',
+    'ql-label':'🏆 Quick Demo Login (ISEF)',
+    'ql-admin':'Principal',   'ql-teacher':'Science Teacher',
+    'ql-student':'Student',   'ql-parent':'Parent',
+    'div-text':'or sign in manually',
+    'ut-student':'Student','ut-teacher':'Teacher','ut-admin':'Admin','ut-parent':'Parent',
+    'lbl-username':'Username or Email',
+    'lbl-password':'Password',
+    'lbl-remember':'Remember me', 'lbl-forgot':'Forgot password?',
+    'btn-text':'Sign In',
+    'lp-footer':'© 2025 DT Edu — All Rights Reserved',
+    'sc-isef-lbl':'Smart Connected Classroom — ISEF 2025',
+    'sc-tagline':'Digital Twin Education Platform — Connecting live <strong>ESP32 sensors</strong> to smart dashboards in real-time',
+    'sl-temp':'Temperature','sl-hum':'Humidity','sl-lux':'Light Level','sl-noise':'Noise Level',
+    'stl-students':'Students','stl-teachers':'Teachers','stl-classes':'Classes','stl-subjects':'Subjects',
+    'lang-btn':'العربية'
+  }
+};
 
-                    // تحويل بيانات المستخدم من IndexedDB إلى تنسيق النظام
-                    return {
-                        id: dbUser.id,
-                        username: dbUser.email,
-                        password: dbUser.password,
-                        type: dbUser.type,
-                        name: dbUser.name,
-                        nameEn: dbUser.name,
-                        email: dbUser.email,
-                        subject: dbUser.subject || '',
-                        class: dbUser.class || '',
-                        status: dbUser.status || 'active',
-                        avatar: dbUser.avatar || dbUser.name.charAt(0)
-                    };
-                }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.body.dir = lang==='ar'?'rtl':'ltr';
+  if(lang==='ltr') document.body.classList.add('ltr');
+  else document.body.classList.remove('ltr');
+  const t = TR[lang];
+  Object.keys(t).forEach(k=>{
+    const el=document.getElementById(k);
+    if(!el) return;
+    if(k==='sc-tagline') el.innerHTML=t[k];
+    else el.textContent=t[k];
+  });
+  document.getElementById('lang-text').textContent = t['lang-btn'];
+  // placeholder
+  document.getElementById('username').placeholder = lang==='ar'?'أدخل اسم المستخدم':'Enter username';
+  document.getElementById('password').placeholder = lang==='ar'?'أدخل كلمة المرور':'Enter password';
+}
+document.getElementById('lang-btn').addEventListener('click',()=>{
+  lang = lang==='ar'?'en':'ar';
+  localStorage.setItem('currentLanguage', lang);
+  applyLang();
+});
+applyLang();
 
-                // إذا لم يتم العثور عليه في IndexedDB، البحث في المستخدمين الثابتين
-                const staticUser = staticUsers.find(u => 
-                    (u.username === loginValue || u.name === loginValue || u.nameEn === loginValue) && 
-                    u.password === password
-                );
+/* ════════════════════════════════════════════════════════════════
+   USER TYPE SELECTOR
+════════════════════════════════════════════════════════════════ */
+let selectedType = 'student';
+document.querySelectorAll('.ut-opt').forEach(opt=>{
+  opt.addEventListener('click',()=>{
+    document.querySelectorAll('.ut-opt').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+    selectedType = opt.dataset.type;
+  });
+});
 
-                if (staticUser) {
-                    return staticUser;
-                }
+function setUserType(t){
+  selectedType = t;
+  document.querySelectorAll('.ut-opt').forEach(o=>{
+    o.classList.toggle('selected', o.dataset.type===t);
+  });
+}
 
-                return null;
-            } catch (error) {
-                console.error('خطأ في البحث عن المستخدم:', error);
-                // في حالة الخطأ، البحث في المستخدمين الثابتين فقط
-                return staticUsers.find(u => 
-                    (u.username === loginValue || u.name === loginValue || u.nameEn === loginValue) && 
-                    u.password === password
-                ) || null;
-            }
-        }
+/* ════════════════════════════════════════════════════════════════
+   QUICK LOGIN (ISEF demo)
+════════════════════════════════════════════════════════════════ */
+const QUICK = {
+  admin:   { u:'admin',    p:'admin123',   type:'admin'   },
+  teacher: { u:'علوم',     p:'Science123', type:'teacher' },
+  student: { u:'student1', p:'student123', type:'student' },
+  parent:  { u:'parent1',  p:'parent123',  type:'parent'  }
+};
+function quickLogin(role){
+  const q = QUICK[role];
+  document.getElementById('username').value = q.u;
+  document.getElementById('password').value = q.p;
+  setUserType(q.type);
+  // brief visual feedback then submit
+  const btn = document.getElementById('login-btn');
+  btn.style.background='linear-gradient(135deg,#059669,#10b981)';
+  setTimeout(()=>{
+    btn.style.background='';
+    document.getElementById('login-form').requestSubmit();
+  }, 350);
+}
 
-        // إعداد نموذج تسجيل الدخول
-        document.getElementById('login-form').addEventListener('submit', async function (e) {
-            e.preventDefault();
+/* ════════════════════════════════════════════════════════════════
+   PASSWORD TOGGLE
+════════════════════════════════════════════════════════════════ */
+document.getElementById('pw-toggle').addEventListener('click',()=>{
+  const inp = document.getElementById('password');
+  const ico = document.getElementById('pw-icon');
+  if(inp.type==='password'){
+    inp.type='text';
+    ico.className='fas fa-eye-slash';
+  } else {
+    inp.type='password';
+    ico.className='fas fa-eye';
+  }
+});
 
-            const loginInput = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value;
+/* ════════════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════════════ */
+function showToast(type, msg){
+  const box = document.getElementById('toast-box');
+  const t = document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.textContent=msg;
+  box.appendChild(t);
+  setTimeout(()=>t.remove(), 3800);
+}
 
-            if (!loginInput || !password) {
-                showToast('error', currentLanguage === 'ar' ? 'الرجاء إدخال البريد الإلكتروني/الاسم وكلمة المرور' : 'Please enter email/name and password');
-                return;
-            }
+/* ════════════════════════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════════════════════════ */
+async function authenticateUser(loginValue, password){
+  try {
+    if(!db.isOpen()) await db.open();
+    let dbUser = await db.users.where('email').equals(loginValue).first();
+    if(!dbUser){
+      const all = await db.users.toArray();
+      dbUser = all.find(u=>u.name&&u.name.trim().toLowerCase()===loginValue.trim().toLowerCase());
+    }
+    if(dbUser && dbUser.password===password){
+      if(dbUser.status && dbUser.status!=='active' && dbUser.status!=='pending') return null;
+      return { id:dbUser.id, username:dbUser.email, password:dbUser.password,
+               type:dbUser.type, name:dbUser.name, nameEn:dbUser.name,
+               email:dbUser.email, subject:dbUser.subject||'',
+               class:dbUser.class||'', status:dbUser.status||'active',
+               avatar:dbUser.avatar||dbUser.name.charAt(0) };
+    }
+    return staticUsers.find(u=>(u.username===loginValue||u.name===loginValue||u.nameEn===loginValue)&&u.password===password)||null;
+  } catch(e){
+    console.error('Auth error:',e);
+    return staticUsers.find(u=>(u.username===loginValue||u.name===loginValue)&&u.password===password)||null;
+  }
+}
 
-            // تعطيل الزر أثناء المعالجة
-            const loginButton = document.getElementById('login-button');
-            const originalText = loginButton.innerHTML;
-            loginButton.disabled = true;
-            loginButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>' + 
-                (currentLanguage === 'ar' ? 'جاري تسجيل الدخول...' : 'Logging in...') + '</span>';
+function redirectToDashboard(type){
+  const map = { student:'student-dashboard.html', teacher:'teacher-dashboard.html',
+                admin:'admin-dashboard.html',   parent:'parent-dashboard.html' };
+  window.location.href = map[type]||'login.html';
+}
 
-            try {
-                // البحث عن المستخدم
-                let user = await authenticateUser(loginInput, password);
+/* ════════════════════════════════════════════════════════════════
+   FORM SUBMIT
+════════════════════════════════════════════════════════════════ */
+document.getElementById('login-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const login = document.getElementById('username').value.trim();
+  const pass  = document.getElementById('password').value;
+  if(!login||!pass){
+    showToast('error', lang==='ar'?'الرجاء إدخال اسم المستخدم وكلمة المرور':'Please enter username and password');
+    return;
+  }
+  const btn  = document.getElementById('login-btn');
+  const icon = document.getElementById('btn-icon');
+  const txt  = document.getElementById('btn-text');
+  btn.disabled=true;
+  icon.className='fas fa-spinner fa-spin';
+  txt.textContent = lang==='ar'?'جاري تسجيل الدخول…':'Signing in…';
 
-                if (user) {
-                    // التحقق التلقائي من نوع المستخدم للمستخدمين الثابتين (المعلمين والمدير)
-                    if (user.type && (!selectedUserType || selectedUserType !== user.type)) {
-                        selectedUserType = user.type;
-                        // تحديث الواجهة لتعكس النوع الصحيح
-                        document.querySelectorAll('.user-type-option').forEach(opt => {
-                            opt.classList.remove('selected');
-                            if (opt.dataset.type === user.type) {
-                                opt.classList.add('selected');
-                            }
-                        });
-                    }
+  try {
+    let user = await authenticateUser(login, pass);
+    if(user){
+      if(user.type && selectedType!==user.type){
+        selectedType=user.type; setUserType(user.type);
+      }
+      if(selectedType && user.type!==selectedType){
+        showToast('error', lang==='ar'?'نوع المستخدم غير صحيح':'Incorrect user type');
+        btn.disabled=false; icon.className='fas fa-sign-in-alt';
+        txt.textContent=TR[lang]['btn-text']; return;
+      }
+      if(user.status && user.status!=='active'){
+        showToast('error', lang==='ar'?'الحساب غير نشط، تواصل مع المدير':'Account inactive');
+        btn.disabled=false; icon.className='fas fa-sign-in-alt';
+        txt.textContent=TR[lang]['btn-text']; return;
+      }
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      localStorage.setItem('currentLanguage', lang);
+      if(document.getElementById('remember').checked){
+        localStorage.setItem('rememberMe','true');
+        localStorage.setItem('savedUsername', login);
+      } else {
+        localStorage.removeItem('rememberMe');
+        localStorage.removeItem('savedUsername');
+      }
+      showToast('success', lang==='ar'?'تم تسجيل الدخول بنجاح ✓':'Login successful ✓');
+      setTimeout(()=>redirectToDashboard(user.type), 500);
+    } else {
+      showToast('error', lang==='ar'?'بيانات الدخول غير صحيحة':'Invalid credentials');
+      btn.disabled=false; icon.className='fas fa-sign-in-alt';
+      txt.textContent=TR[lang]['btn-text'];
+    }
+  } catch(err){
+    console.error(err);
+    showToast('error', lang==='ar'?'خطأ أثناء تسجيل الدخول':'Login error');
+    btn.disabled=false; icon.className='fas fa-sign-in-alt';
+    txt.textContent=TR[lang]['btn-text'];
+  }
+});
 
-                    // التحقق من نوع المستخدم إذا تم تحديده (بعد التعديل التلقائي)
-                    if (selectedUserType && user.type !== selectedUserType) {
-                        showToast('error', currentLanguage === 'ar' ? 'نوع المستخدم غير صحيح' : 'User type is incorrect');
-                        loginButton.disabled = false;
-                        loginButton.innerHTML = originalText;
-                        return;
-                    }
+/* ════════════════════════════════════════════════════════════════
+   DB INIT + REMEMBER ME
+════════════════════════════════════════════════════════════════ */
+async function initDB(){
+  try {
+    if(!db.isOpen()) await db.open();
+    const count = await db.users.count();
+    if(count===0){
+      await db.users.bulkAdd(staticUsers.map(u=>({
+        name:u.name, email:u.username.includes('@')?u.username:u.username+'@dtedu.com',
+        password:u.password, type:u.type, subject:u.subject||'',
+        status:'active', registrationDate:new Date().toISOString().split('T')[0],
+        avatar:'https://ui-avatars.com/api/?name='+encodeURIComponent(u.name)+'&background=random'
+      })));
+    }
+  } catch(e){ console.error('DB init:',e); }
+}
 
-                    // التحقق من حالة المستخدم
-                    if (user.status && user.status !== 'active') {
-                        showToast('error', currentLanguage === 'ar' ? 
-                            'حسابك غير نشط. يرجى التواصل مع المدير' : 
-                            'Your account is inactive. Please contact the administrator');
-                        loginButton.disabled = false;
-                        loginButton.innerHTML = originalText;
-                        return;
-                    }
-
-                    // تخزين معلومات المستخدم في التخزين المحلي
-                    localStorage.setItem('currentUser', JSON.stringify(user));
-                    localStorage.setItem('currentLanguage', currentLanguage);
-
-                    // حفظ تفضيل "تذكرني"
-                    if (document.getElementById('remember').checked) {
-                        localStorage.setItem('rememberMe', 'true');
-                        localStorage.setItem('savedUsername', loginInput);
-                    } else {
-                        localStorage.removeItem('rememberMe');
-                        localStorage.removeItem('savedUsername');
-                    }
-
-                    // عرض رسالة النجاح
-                    showToast('success', currentLanguage === 'ar' ? 
-                        'تم تسجيل الدخول بنجاح' : 'Login successful');
-
-                    // تأخير قصير قبل التوجيه
-                    setTimeout(() => {
-                        redirectToDashboard(user.type);
-                    }, 500);
-                } else {
-                    // عرض رسالة الخطأ
-                    showToast('error', currentLanguage === 'ar' ? 
-                        'البريد الإلكتروني/الاسم أو كلمة المرور غير صحيحة' : 
-                        'Invalid email/name or password');
-                    loginButton.disabled = false;
-                    loginButton.innerHTML = originalText;
-                }
-            } catch (error) {
-                console.error('خطأ في تسجيل الدخول:', error);
-                showToast('error', currentLanguage === 'ar' ? 
-                    'حدث خطأ أثناء تسجيل الدخول' : 
-                    'An error occurred during login');
-                loginButton.disabled = false;
-                loginButton.innerHTML = originalText;
-            }
-        });
-
-        // توجيه المستخدم للصفحة المناسبة حسب نوعه
-        function redirectToDashboard(userType) {
-            let targetPage = 'login.html'; // Default fallback
-
-            switch (userType) {
-                case 'student':
-                    targetPage = 'student-dashboard.html';
-                    break;
-                case 'teacher':
-                    targetPage = 'teacher-dashboard.html';
-                    break;
-                case 'admin':
-                    targetPage = 'admin-dashboard.html';
-                    break;
-                case 'parent':
-                    targetPage = 'parent-dashboard.html';
-                    break;
-                default:
-                    targetPage = 'login.html';
-            }
-
-            window.location.href = targetPage;
-        }
-
-        // تهيئة قاعدة البيانات واستعادة بيانات المستخدم
-        async function initializeDatabase() {
-            try {
-                // التأكد من أن قاعدة البيانات مفتوحة
-                if (!db.isOpen()) {
-                    await db.open();
-                }
-                
-                // بذر المستخدمين الثابتين في قاعدة البيانات إذا كانت فارغة
-                const count = await db.users.count();
-                if (count === 0) {
-                    const usersToSeed = staticUsers.map(u => ({
-                        name: u.name,
-                        email: u.username.includes('@') ? u.username : u.username + "@dtedu.com",
-                        password: u.password,
-                        type: u.type,
-                        subject: u.subject || '',
-                        status: 'active',
-                        registrationDate: new Date().toISOString().split('T')[0],
-                        avatar: 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name) + '&background=random'
-                    }));
-                    await db.users.bulkAdd(usersToSeed);
-                    console.log('تم إضافة ' + usersToSeed.length + ' مستخدم ثابت إلى قاعدة البيانات');
-                } else if (count < staticUsers.length) {
-                    // تحديث المستخدمين إذا نقصوا (مثلاً عند إضافة مستخدمين جدد للمصفوفة الثابتة)
-                    for (const u of staticUsers) {
-                        const email = u.username.includes('@') ? u.username : u.username + "@dtedu.com";
-                        const exists = await db.users.where('email').equals(email).first();
-                        if (!exists) {
-                            await db.users.add({
-                                name: u.name,
-                                email: email,
-                                password: u.password,
-                                type: u.type,
-                                subject: u.subject || '',
-                                status: 'active',
-                                registrationDate: new Date().toISOString().split('T')[0],
-                                avatar: 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name) + '&background=random'
-                            });
-                        }
-                    }
-                }
-            } catch (error) {
-                console.error('فشل تهيئة قاعدة البيانات:', error);
-            }
-        }
-
-        // استعادة اسم المستخدم المحفوظ في "تذكرني"
-        function loadRememberedUser() {
-            const rememberMe = localStorage.getItem('rememberMe');
-            const savedUsername = localStorage.getItem('savedUsername');
-            
-            if (rememberMe === 'true' && savedUsername) {
-                document.getElementById('username').value = savedUsername;
-                document.getElementById('remember').checked = true;
-            }
-        }
-
-        // تحديث اللغة عند تحميل الصفحة
-        updateLanguage();
-        document.getElementById('language-text').textContent = currentLanguage === 'ar' ? 'English' : 'العربية';
-
-        // اختيار أول نوع مستخدم افتراضياً
-        document.querySelector('.user-type-option[data-type="student"]').classList.add('selected');
-        selectedUserType = 'student';
-
-        // تهيئة قاعدة البيانات واستعادة بيانات المستخدم
-        document.addEventListener('DOMContentLoaded', async () => {
-            await initializeDatabase();
-            loadRememberedUser();
-        });
-    </script>
+(async()=>{
+  await initDB();
+  const rm=localStorage.getItem('rememberMe');
+  const su=localStorage.getItem('savedUsername');
+  if(rm==='true'&&su){
+    document.getElementById('username').value=su;
+    document.getElementById('remember').checked=true;
+  }
+})();
+</script>
 </body>
-
 </html>
-

@@ -1,818 +1,776 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الفصل الافتراضي - DT Edu</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #4a6cf7;
-            --primary-dark: #3a56c5;
-            --secondary: #6c5ce7;
-            --accent: #fd79a8;
-            --success: #00b894;
-            --warning: #f39c12;
-            --danger: #e74c3c;
-            --dark: #2d3436;
-            --light: #f8f9fa;
-            --white: #ffffff;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s ease;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الافتراضي — DT Edu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #4a6cf7;
+  --primary-dark: #3a56c5;
+  --secondary: #7c3aed;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg-dark: #0d1117;
+  --bg-card: #161b22;
+  --bg-card2: #1c2333;
+  --border: rgba(255,255,255,0.1);
+  --text: #e6edf3;
+  --text-muted: rgba(230,237,243,0.5);
+  --radius: 14px;
+  --transition: all 0.25s ease;
+}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Tajawal', sans-serif;
-        }
+*{ margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Cairo','Tajawal',sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 
-        body {
-            background-color: #1a1a2e;
-            color: var(--white);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+/* ── Top Bar ──────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: rgba(13,17,23,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.topbar-left { display:flex; align-items:center; gap:14px; }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.session-info h2 { font-size:16px; font-weight:700; line-height:1.3; }
+.session-info p  { font-size:12px; color:var(--text-muted); }
 
-        /* Header */
-        .classroom-header {
-            padding: 15px 25px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 100;
-        }
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #ef4444;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px; font-weight:700;
+}
+.live-dot {
+  width:8px; height:8px; border-radius:50%;
+  background: #ef4444;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%,100%{ opacity:1; transform:scale(1);   }
+  50%    { opacity:.5; transform:scale(1.3); }
+}
 
-        .class-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
+.timer {
+  font-size: 14px; font-weight:700; color: var(--text-muted);
+  min-width: 55px; text-align:center;
+  font-variant-numeric: tabular-nums;
+}
 
-        .class-title {
-            font-size: 20px;
-            font-weight: 700;
-        }
+.icon-btn {
+  width:36px; height:36px; border-radius:9px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  color: var(--text); font-size:15px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition: var(--transition);
+}
+.icon-btn:hover { background: rgba(74,108,247,0.2); border-color: rgba(74,108,247,0.4); }
 
-        .teacher-name {
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.7);
-        }
+/* ── Main Layout ──────────────────────────────────────────────── */
+.classroom-layout {
+  flex:1; display:flex; overflow:hidden;
+}
 
-        .live-badge {
-            background: var(--danger);
-            color: white;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            animation: pulse 2s infinite;
-        }
+/* ── Video Grid ───────────────────────────────────────────────── */
+.video-area {
+  flex:1; display:flex; flex-direction:column; gap:12px;
+  padding:14px; overflow:hidden;
+}
 
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
+/* Teacher / Presentation tile (top — large) */
+.main-tile {
+  flex: 0 0 auto;
+  height: 42%;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 2px solid rgba(74,108,247,0.35);
+  box-shadow: 0 0 30px rgba(74,108,247,0.15);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.main-tile::before {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg,rgba(74,108,247,0.08),rgba(124,58,237,0.06));
+}
 
-        /* Main Layout */
-        .classroom-main {
-            flex: 1;
-            display: flex;
-            padding: 20px;
-            gap: 20px;
-            overflow: hidden;
-        }
+/* Fake presentation slide */
+.fake-slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:12px; padding:24px;
+}
+.slide-title {
+  font-size:clamp(16px,2.5vw,26px);
+  font-weight:800; color:#fff;
+  text-align:center;
+  text-shadow: 0 2px 10px rgba(74,108,247,0.6);
+}
+.slide-subtitle {
+  font-size:clamp(11px,1.5vw,16px);
+  color: rgba(255,255,255,0.65);
+  text-align:center;
+}
+.slide-bullets {
+  display:flex; flex-direction:column; gap:8px; margin-top:8px;
+  align-items:center;
+}
+.slide-bullet {
+  display:flex; align-items:center; gap:8px;
+  font-size:clamp(10px,1.3vw,14px); color:rgba(255,255,255,0.75);
+}
+.slide-bullet::before {
+  content:''; width:8px; height:8px; border-radius:50%;
+  background:var(--primary); flex-shrink:0;
+  box-shadow: 0 0 8px rgba(74,108,247,0.8);
+}
 
-        /* Video Section */
-        .video-grid {
-            flex: 1;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 15px;
-            overflow-y: auto;
-        }
+/* Teacher avatar overlay */
+.teacher-cam {
+  position:absolute; bottom:12px; right:14px;
+  width:90px; height:70px;
+  background: var(--bg-card2);
+  border-radius:10px;
+  border: 2px solid rgba(74,108,247,0.6);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:4px;
+}
+.teacher-cam-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background: linear-gradient(135deg,#4a6cf7,#7c3aed);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px; color:#fff;
+}
+.teacher-cam-name {
+  font-size:9px; color:var(--text-muted);
+}
+.tile-label {
+  position:absolute; top:10px; right:12px;
+  background: rgba(0,0,0,0.65); backdrop-filter:blur(4px);
+  padding:3px 10px; border-radius:6px;
+  font-size:12px; font-weight:600;
+  display:flex; align-items:center; gap:5px;
+}
+.tile-label .mic-on { color: var(--success); }
+.tile-label .mic-off { color: #94a3b8; }
 
-        .video-container {
-            background: #252545;
-            border-radius: 15px;
-            position: relative;
-            overflow: hidden;
-            aspect-ratio: 16/9;
-            box-shadow: var(--shadow);
-            border: 2px solid rgba(255, 255, 255, 0.05);
-        }
+/* ── Student Tiles Grid ───────────────────────────────────────── */
+.students-grid {
+  flex:1;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap:10px;
+  overflow-y: auto;
+  padding-bottom:4px;
+}
 
-        .video-container.teacher-video {
-            grid-column: span 2;
-            grid-row: span 2;
-        }
+.student-tile {
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  aspect-ratio: 4/3;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:7px; padding:10px;
+  position:relative;
+  transition: var(--transition);
+  cursor:default;
+}
+.student-tile:hover {
+  border-color: rgba(74,108,247,0.5);
+  box-shadow: 0 0 16px rgba(74,108,247,0.15);
+}
+.student-tile.speaking {
+  border-color: var(--success) !important;
+  box-shadow: 0 0 16px rgba(34,197,94,0.25);
+  animation: speakingPulse 1.5s ease-in-out infinite;
+}
+@keyframes speakingPulse {
+  0%,100%{ box-shadow: 0 0 10px rgba(34,197,94,0.2); }
+  50%    { box-shadow: 0 0 24px rgba(34,197,94,0.5); }
+}
+.student-tile.absent-tile {
+  opacity: 0.42;
+  filter: grayscale(0.6);
+}
 
-        video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            background: #000;
-        }
+.s-avatar {
+  width:46px; height:46px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:17px; color:#fff;
+  flex-shrink:0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.s-name {
+  font-size:11px; font-weight:600; text-align:center;
+  color: var(--text); line-height:1.3;
+  max-width:100%; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+}
+.s-status {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  display:flex; gap:6px; font-size:12px; color:var(--text-muted);
+}
+.s-status .on  { color: var(--success); }
+.s-status .off { color: #64748b; }
+.s-absent-badge {
+  position:absolute; top:6px; right:6px;
+  background: rgba(239,68,68,0.2);
+  border: 1px solid rgba(239,68,68,0.5);
+  color: #ef4444; font-size:9px; font-weight:700;
+  padding:2px 6px; border-radius:5px;
+}
 
-        .video-placeholder {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #252545;
-            z-index: 1;
-        }
+/* ── Side Panel ───────────────────────────────────────────────── */
+.side-panel {
+  width: 300px;
+  display: flex; flex-direction:column;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  flex-shrink:0;
+}
+body.ltr .side-panel { border-right:none; border-left:1px solid var(--border); }
 
-        .video-placeholder i {
-            font-size: 60px;
-            margin-bottom: 15px;
-            color: rgba(255, 255, 255, 0.2);
-        }
+.panel-tabs {
+  display:flex;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.ptab {
+  flex:1; padding:12px 8px; text-align:center;
+  font-size:13px; font-weight:700;
+  color: var(--text-muted); cursor:pointer;
+  transition: var(--transition);
+  border-bottom: 2px solid transparent;
+  position:relative;
+}
+.ptab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.ptab:hover:not(.active) { color:var(--text); background:rgba(255,255,255,0.03); }
+.ptab .badge-count {
+  position:absolute; top:6px; right:10px;
+  background:var(--danger); color:#fff;
+  font-size:9px; font-weight:800;
+  padding:1px 5px; border-radius:10px;
+  min-width:16px; text-align:center;
+}
 
-        .participant-name {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            background: rgba(0, 0, 0, 0.6);
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            backdrop-filter: blur(5px);
-            z-index: 2;
-        }
+/* Chat */
+.chat-body {
+  flex:1; overflow-y:auto;
+  display:flex; flex-direction:column;
+  gap:10px; padding:14px;
+}
+.chat-msg {
+  max-width:85%;
+  padding:9px 12px;
+  border-radius:12px;
+  font-size:13px; line-height:1.5;
+  animation: msgIn .25s ease-out;
+}
+@keyframes msgIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.chat-msg.other {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  align-self:flex-start;
+  border-bottom-right-radius:4px;
+}
+.chat-msg.me {
+  background: linear-gradient(135deg,#4a6cf7,#7c3aed);
+  align-self:flex-end;
+  border-bottom-left-radius:4px;
+  color:#fff;
+}
+.msg-meta {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:4px;
+  font-size:11px;
+}
+.msg-sender { font-weight:700; color: #a78bfa; }
+.chat-msg.me .msg-sender { color:rgba(255,255,255,0.8); }
+.msg-time { color: var(--text-muted); font-size:10px; }
 
-        /* Side Panel (Chat & Participants) */
-        .side-panel {
-            width: 350px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+.chat-footer {
+  padding:10px 12px;
+  border-top:1px solid var(--border);
+  display:flex; gap:8px; flex-shrink:0;
+}
+.chat-input-field {
+  flex:1; background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius:9px; padding:8px 12px;
+  color:var(--text); font-size:13px;
+  font-family:'Cairo','Tajawal',sans-serif;
+  outline:none; resize:none;
+  transition: var(--transition);
+}
+.chat-input-field:focus { border-color:rgba(74,108,247,0.6); }
+.send-btn {
+  width:38px; height:38px; border-radius:9px;
+  background: linear-gradient(135deg,#4a6cf7,#7c3aed);
+  border:none; color:#fff; font-size:15px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:var(--transition); flex-shrink:0;
+}
+.send-btn:hover { transform:scale(1.08); box-shadow:0 4px 16px rgba(74,108,247,0.5); }
 
-        .panel-tabs {
-            display: flex;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
+/* Participants Panel */
+.participants-body {
+  flex:1; overflow-y:auto; padding:10px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.p-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:10px;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  transition:var(--transition);
+}
+.p-item:hover { background:rgba(74,108,247,0.07); }
+.p-avatar {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:13px; color:#fff; flex-shrink:0;
+}
+.p-info { flex:1; min-width:0; }
+.p-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.p-role { font-size:10px; color:var(--text-muted); }
+.p-icons { display:flex; gap:5px; font-size:12px; color:var(--text-muted); flex-shrink:0; }
+.p-icons .on { color: var(--success); }
+.p-absent { color: var(--danger); font-size:10px; font-weight:700; }
 
-        .panel-tab {
-            flex: 1;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.5);
-            transition: var(--transition);
-        }
+/* ── Bottom Controls ──────────────────────────────────────────── */
+.controls {
+  padding:14px 20px;
+  background: rgba(13,17,23,0.98);
+  border-top:1px solid var(--border);
+  display:flex; justify-content:center; align-items:center;
+  gap:14px; flex-shrink:0;
+}
+.ctrl-btn {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius:12px; padding:9px 16px;
+  color:var(--text); cursor:pointer;
+  font-size:12px; font-family:'Cairo','Tajawal',sans-serif;
+  transition:var(--transition); min-width:60px;
+}
+.ctrl-btn i { font-size:20px; }
+.ctrl-btn:hover { background:rgba(74,108,247,0.15); border-color:rgba(74,108,247,0.4); transform:translateY(-2px); }
+.ctrl-btn.active { background:rgba(74,108,247,0.2); border-color:var(--primary); color:var(--primary); }
+.ctrl-btn.muted  { background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.4); color:var(--danger); }
+.ctrl-btn.end    { background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.5); color:var(--danger); }
+.ctrl-btn.end:hover { background:rgba(239,68,68,0.3); transform:none; }
 
-        .panel-tab.active {
-            color: var(--primary);
-            border-bottom: 2px solid var(--primary);
-        }
-
-        .panel-content {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-        }
-
-        /* Chat */
-        .chat-messages {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .message {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 12px;
-            border-radius: 12px;
-            max-width: 85%;
-            align-self: flex-start;
-            font-size: 14px;
-        }
-
-        .message.me {
-            background: var(--primary);
-            align-self: flex-end;
-        }
-
-        .message-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            font-size: 12px;
-        }
-
-        .message-sender {
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .message.me .message-sender {
-            color: white;
-        }
-
-        .message-time {
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        .message.me .message-time {
-            color: rgba(255, 255, 255, 0.8);
-        }
-
-        /* Unified Sidebar Integration */
-        .classroom-container {
-            display: flex;
-            width: 100%;
-            height: 100vh;
-        }
-
-        .sidebar {
-            width: 280px;
-            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
-            color: white;
-            padding: 20px 0;
-            box-shadow: var(--shadow);
-            z-index: 1000;
-            transition: var(--transition);
-        }
-
-        body.rtl .sidebar { border-left: 1px solid rgba(255,255,255,0.1); }
-        
-        .sidebar-header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            margin-bottom: 20px;
-        }
-
-        .logo {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
-
-        .logo img { width: 40px; }
-
-        .sidebar-menu { list-style: none; padding: 0 15px; }
-        .menu-item { margin-bottom: 5px; border-radius: 8px; overflow: hidden; }
-        .menu-item a { display: flex; align-items: center; padding: 10px 15px; color: white; text-decoration: none; font-size: 14px; }
-        .menu-item a:hover, .menu-item.active a { background: rgba(255,255,255,0.1); }
-        .menu-item i { margin-left: 10px; width: 20px; text-align: center; }
-
-        .classroom-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: #1a1a1a;
-            position: relative;
-        }
-
-        .chat-input-container {
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            gap: 10px;
-        }
-
-        .chat-input {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            color: white;
-            outline: none;
-        }
-
-        .send-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        /* Controls */
-        .classroom-controls {
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .control-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .control-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.1);
-        }
-
-        .control-btn.active {
-            background: var(--primary);
-        }
-
-        .control-btn.danger {
-            background: var(--danger);
-        }
-
-        .control-btn.danger:hover {
-            background: #c0392b;
-        }
-
-        /* Participants List */
-        .participant-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.03);
-            margin-bottom: 8px;
-        }
-
-        .participant-avatar {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            background: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .participant-info {
-            flex: 1;
-        }
-
-        .participant-role {
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        .participant-status {
-            display: flex;
-            gap: 8px;
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.4);
-        }
-
-        /* Responsive */
-        @media (max-width: 992px) {
-            .side-panel {
-                display: none; /* Hide on mobile by default */
-            }
-            .video-container.teacher-video {
-                grid-column: span 1;
-                grid-row: span 1;
-            }
-        }
-    </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dt-unified-theme.css">
+/* Panel hidden helper */
+.panel-pane { display:none; }
+.panel-pane.visible { display:flex; flex-direction:column; flex:1; overflow:hidden; }
+</style>
 </head>
-<body class="rtl">
-    <div class="classroom-container">
-        <!-- Sidebar -->
-        <div class="sidebar" id="classroom-sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <img src="logo.png" alt="Logo" />
-                </div>
-                <div class="logo-text">DT Edu</div>
-            </div>
-            <ul class="sidebar-menu" id="dynamic-menu">
-                <!-- Will be populated by JS -->
-            </ul>
+<body>
+
+<!-- ══ TOP BAR ══════════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="live-badge"><div class="live-dot"></div> مباشر</div>
+    <div class="session-info">
+      <h2 id="session-title">درس الكيمياء — العناصر والمركبات</h2>
+      <p id="session-sub">الصف الثالث - أ &nbsp;|&nbsp; <span id="p-count">21 مشارك</span></p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="timer" id="timer">00:00</div>
+    <button class="icon-btn" title="إشعارات"><i class="fas fa-bell"></i></button>
+    <button class="icon-btn" title="رفع ملف"><i class="fas fa-paperclip"></i></button>
+    <button class="icon-btn" title="لوحة بيضاء"><i class="fas fa-chalkboard"></i></button>
+    <button class="icon-btn" title="رجوع" onclick="goBack()" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#ef4444">
+      <i class="fas fa-sign-out-alt"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ══ MAIN LAYOUT ══════════════════════════════════════════════ -->
+<div class="classroom-layout">
+
+  <!-- Video Area -->
+  <div class="video-area">
+
+    <!-- Teacher / Presentation tile -->
+    <div class="main-tile" id="main-tile">
+      <div class="fake-slide" id="slide-content">
+        <div class="slide-title" id="slide-title">العناصر والمركبات الكيميائية</div>
+        <div class="slide-subtitle" id="slide-subtitle">مادة العلوم — الوحدة الثانية</div>
+        <div class="slide-bullets" id="slide-bullets">
+          <div class="slide-bullet">العنصر: مادة لا يمكن تحليلها بوسائل كيميائية عادية</div>
+          <div class="slide-bullet">المركب: مادة تتكون من عنصرين أو أكثر متحدين كيميائياً</div>
+          <div class="slide-bullet">الخليط: مادة تتكون من مادتين أو أكثر غير متحدتين كيميائياً</div>
         </div>
-
-        <div class="classroom-content">
-            <div class="classroom-header">
-                <div class="class-info">
-                    <button class="control-btn" onclick="toggleSidebar()" style="margin-left: 15px; width: 40px; height: 40px;">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <div class="live-badge">
-                        <i class="fas fa-circle"></i>
-                        <span>مباشر</span>
-                    </div>
-                    <div>
-                        <div class="class-title" id="class-title">جاري تحميل الحصة...</div>
-                        <div class="teacher-name" id="teacher-name">...</div>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <button class="control-btn" onclick="toggleParticipants()">
-                        <i class="fas fa-users"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="classroom-main">
-                <div class="video-grid" id="video-grid">
-                    <!-- Main Video (Teacher or Screen) -->
-                    <div class="video-container teacher-video">
-                        <div class="video-placeholder" id="main-placeholder">
-                            <i class="fas fa-user-tie"></i>
-                            <span id="placeholder-text">بانتظار بدء البث...</span>
-                        </div>
-                        <video id="main-video" autoplay playsinline></video>
-                        <div class="participant-name" id="main-participant-name">المعلم</div>
-                    </div>
-
-                    <!-- Self View (Small) -->
-                    <div class="video-container" id="self-view-container">
-                        <video id="self-video" autoplay playsinline muted></video>
-                        <div class="participant-name">أنت</div>
-                    </div>
-                </div>
-
-                <div class="side-panel" id="side-panel">
-                    <div class="panel-tabs">
-                        <div class="panel-tab active" onclick="showTab('chat')">المحادثة</div>
-                        <div class="panel-tab" onclick="showTab('participants')">المشاركون</div>
-                    </div>
-                    <div class="panel-content" id="panel-content">
-                        <!-- Chat View -->
-                        <div id="chat-view" class="chat-messages">
-                            <!-- Messages will appear here -->
-                        </div>
-
-                        <!-- Participants View -->
-                        <div id="participants-view" style="display: none; padding: 15px;">
-                            <div class="participant-item">
-                                <div class="participant-avatar" style="background: var(--accent);">م</div>
-                                <div class="participant-info">
-                                    <div id="teacher-name-list">المعلم</div>
-                                    <div class="participant-role">مقدم الحصة</div>
-                                </div>
-                                <div class="participant-status">
-                                    <i class="fas fa-microphone"></i>
-                                    <i class="fas fa-video"></i>
-                                </div>
-                            </div>
-                            <div id="students-list">
-                                <!-- Simulated students -->
-                                <div class="participant-item">
-                                    <div class="participant-avatar">أ</div>
-                                    <div class="participant-info">
-                                        <div>أحمد محمود</div>
-                                        <div class="participant-role">طالب</div>
-                                    </div>
-                                    <div class="participant-status"><i class="fas fa-microphone-slash"></i></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="chat-input-container" id="chat-input-container">
-                        <input type="text" class="chat-input" placeholder="اكتب رسالة...">
-                        <button class="send-btn">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="classroom-controls">
-                <button class="control-btn active" id="mic-btn" onclick="toggleMic()">
-                    <i class="fas fa-microphone"></i>
-                </button>
-                <button class="control-btn active" id="video-btn" onclick="toggleVideo()">
-                    <i class="fas fa-video"></i>
-                </button>
-                <button class="control-btn" id="screen-btn" onclick="toggleScreenShare()" style="display: none;">
-                    <i class="fas fa-desktop"></i>
-                </button>
-                <button class="control-btn danger" onclick="leaveClass()">
-                    <i class="fas fa-phone-slash"></i>
-                </button>
-            </div>
-        </div>
+      </div>
+      <div class="tile-label">
+        <span class="mic-on"><i class="fas fa-microphone"></i></span>
+        <span id="teacher-label">أ. ياسمين طارق — مشاركة الشاشة</span>
+      </div>
+      <div class="teacher-cam" id="teacher-cam">
+        <div class="teacher-cam-avatar" id="teacher-avatar-initials">ي</div>
+        <div class="teacher-cam-name" id="teacher-cam-name-label">المعلمة</div>
+      </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
-    <script src="db.js"></script>
-    <script>
-        let localStream;
-        let screenStream;
-        let isMicOn = true;
-        let isVideoOn = true;
-        let isScreenSharing = false;
-        let currentClass = null;
-        let messages = [];
-        let classroomChannel;
+    <!-- Student Tiles -->
+    <div class="students-grid" id="students-grid">
+      <!-- JS generated -->
+    </div>
+  </div>
 
-        // Get class ID from URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const classId = urlParams.get('id');
+  <!-- Side Panel -->
+  <div class="side-panel" id="side-panel">
+    <div class="panel-tabs">
+      <div class="ptab active" onclick="switchTab('chat')" id="tab-chat">
+        المحادثة <span class="badge-count" id="chat-badge" style="display:none">3</span>
+      </div>
+      <div class="ptab" onclick="switchTab('participants')" id="tab-participants">
+        المشاركون
+      </div>
+    </div>
 
-        async function initClassroom() {
-            if (!classId) {
-                alert("خطأ: لم يتم تحديد حصة");
-                window.history.back();
-                return;
-            }
+    <!-- Chat pane -->
+    <div class="panel-pane visible" id="pane-chat" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="chat-body" id="chat-body"></div>
+      <div class="chat-footer">
+        <input type="text" class="chat-input-field" id="chat-input" placeholder="اكتب رسالة للجميع...">
+        <button class="send-btn" onclick="sendChatMsg()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
 
-            currentClass = await db.onlineClasses.get(Number(classId));
-            if (!currentClass) {
-                alert("خطأ: الحصة غير موجودة");
-                window.history.back();
-                return;
-            }
+    <!-- Participants pane -->
+    <div class="panel-pane" id="pane-participants">
+      <div class="participants-body" id="participants-body"></div>
+    </div>
+  </div>
 
-            // Initialize Real-time Channel
-            classroomChannel = new BroadcastChannel(`classroom_${classId}`);
-            classroomChannel.onmessage = (event) => {
-                if (event.data.type === 'chat') {
-                    addMessageToUI(event.data.message, false);
-                }
-            };
+</div>
 
-            document.getElementById('class-title').textContent = currentClass.title;
-            document.getElementById('teacher-name').textContent = currentClass.teacherName;
-            document.getElementById('teacher-name-list').textContent = currentClass.teacherName;
-            
-            // Get current user for chat
-            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name": "زائر", "type": "student"}');
-            window.userName = currentUser.name;
+<!-- ══ CONTROLS BAR ═════════════════════════════════════════════ -->
+<div class="controls">
+  <button class="ctrl-btn active" id="btn-mic" onclick="toggleMic()">
+    <i class="fas fa-microphone"></i>
+    <span>ميكروفون</span>
+  </button>
+  <button class="ctrl-btn active" id="btn-cam" onclick="toggleCam()">
+    <i class="fas fa-video"></i>
+    <span>كاميرا</span>
+  </button>
+  <button class="ctrl-btn" id="btn-screen" onclick="toggleScreen()">
+    <i class="fas fa-desktop"></i>
+    <span>مشاركة</span>
+  </button>
+  <button class="ctrl-btn" id="btn-hand" onclick="raiseHand()">
+    <i class="fas fa-hand-paper"></i>
+    <span>رفع يد</span>
+  </button>
+  <button class="ctrl-btn" id="btn-panel" onclick="togglePanel()">
+    <i class="fas fa-comment-dots"></i>
+    <span>المحادثة</span>
+  </button>
+  <button class="ctrl-btn end" onclick="endSession()">
+    <i class="fas fa-phone-slash"></i>
+    <span>مغادرة</span>
+  </button>
+</div>
 
-            // Populate Menu based on user type
-            populateMenu(currentUser.type);
+<script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+<script src="db.js"></script>
+<script>
+// ── Avatar Colors ──────────────────────────────────────────────
+const COLORS = [
+  '#4a6cf7','#7c3aed','#0891b2','#059669','#d97706',
+  '#dc2626','#9333ea','#2563eb','#16a34a','#b45309',
+  '#be123c','#1d4ed8','#7e22ce','#0e7490','#15803d'
+];
+function colorFor(key) {
+  let h=0; for(let i=0;i<key.length;i++) h=(h*31+key.charCodeAt(i))&0xFFFFFF;
+  return COLORS[Math.abs(h)%COLORS.length];
+}
+function initials(name) {
+  const p=name.trim().split(/\s+/);
+  return p.length>=2 ? (p[0][0]+(p[1][0]||'')) : (p[0][0]||'ط');
+}
 
-            const isTeacher = currentClass.teacherName === currentUser.name || currentUser.type === 'teacher'; 
-            
-            if (isTeacher) {
-                document.getElementById('main-participant-name').textContent = "المعلم (أنت)";
-                document.getElementById('screen-btn').style.display = 'flex';
-                await initTeacherMedia();
-            } else {
-                document.getElementById('main-participant-name').textContent = currentClass.teacherName;
-                document.getElementById('screen-btn').style.display = 'none';
-                await initStudentMedia();
-            }
+// ── State ──────────────────────────────────────────────────────
+let micOn=true, camOn=true, screenOn=false, handRaised=false, panelVisible=true;
+let sessionSeconds=0;
+let currentUser = null;
+let classStudents = [];
 
-            // Load existing messages from DB
-            loadChatHistory();
+// ── Init ───────────────────────────────────────────────────────
+async function init() {
+  currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null') ||
+    { name:'زائر', type:'student', subject:'', class:'الصف الثالث - أ' };
 
-            // Init Chat Listeners
-            document.querySelector('.send-btn').onclick = sendMessage;
-            document.querySelector('.chat-input').onkeypress = (e) => {
-                if (e.key === 'Enter') sendMessage();
-            };
-        }
+  // Determine class from URL or user
+  const urlParams = new URLSearchParams(window.location.search);
+  const classId = parseInt(urlParams.get('classId') || urlParams.get('id') || '1');
 
-        async function loadChatHistory() {
-            const history = await db.classroomMessages
-                .where('classId').equals(Number(classId))
-                .sortBy('timestamp');
-            
-            const chatView = document.getElementById('chat-view');
-            chatView.innerHTML = '';
-            history.forEach(msg => {
-                addMessageToUI(msg, msg.sender === window.userName);
-            });
-        }
+  // Load session info from onlineClasses if URL has id
+  const sessionId = urlParams.get('sessionId') || urlParams.get('id');
+  if (sessionId && window.db) {
+    try {
+      const session = await window.db.onlineClasses.get(Number(sessionId));
+      if (session) {
+        document.getElementById('session-title').textContent = session.title;
+        applySessionTheme(session);
+      }
+    } catch(e){}
+  }
 
-        function populateMenu(type) {
-            const menu = document.getElementById('dynamic-menu');
-            let links = [];
-            if (type === 'admin') {
-                 links = [
-                     { h: 'admin-dashboard.html', i: 'fa-home', t: 'الرئيسية' },
-                     { h: 'admin-online-classes.html', i: 'fa-video', t: 'التعلم عن بعد' },
-                     { h: 'classroom.html', i: 'fa-chalkboard', t: 'الفصل الدراسي' },
-                     { h: 'admin-users.html', i: 'fa-users', t: 'المستخدمين' }
-                 ];
-             } else if (type === 'teacher') {
-                 links = [
-                     { h: 'teacher-dashboard.html', i: 'fa-home', t: 'الرئيسية' },
-                     { h: 'teacher-online-classes.html', i: 'fa-video', t: 'التعلم عن بعد' },
-                     { h: 'classroom.html', i: 'fa-chalkboard', t: 'الفصل الدراسي' },
-                     { h: 'teacher-schedule.html', i: 'fa-calendar', t: 'جدولي' }
-                 ];
-            } else {
-                links = [
-                    { h: 'student-dashboard.html', i: 'fa-home', t: 'الرئيسية' },
-                    { h: 'student-online-classes.html', i: 'fa-video', t: 'التعلم عن بعد' },
-                    { h: 'student-courses.html', i: 'fa-book', t: 'مقرراتي' }
-                ];
-            }
+  // Teacher info
+  const classInfo = (window.DT_ALL_CLASSES||[]).find(c=>c.id===classId) ||
+    { name:'الصف الثالث - أ', teacher:'أ. ياسمين طارق' };
+  document.getElementById('session-sub').innerHTML =
+    classInfo.name + ' &nbsp;|&nbsp; <span id="p-count">21 مشارك</span>';
+  document.getElementById('teacher-label').textContent = classInfo.teacher + ' — مشاركة الشاشة';
+  document.getElementById('teacher-cam-name-label').textContent = classInfo.teacher.replace('أ. ','');
+  document.getElementById('teacher-avatar-initials').textContent = initials(classInfo.teacher.replace('أ. ',''));
+  document.getElementById('teacher-avatar-initials').style.background = colorFor(classInfo.teacher);
 
-            menu.innerHTML = links.map(l => `
-                <li class="menu-item">
-                    <a href="${l.h}"><i class="fas ${l.i}"></i> <span>${l.t}</span></a>
-                </li>
-            `).join('') + `
-                <li class="menu-item" style="margin-top: 20px;">
-                    <a href="login.html"><i class="fas fa-sign-out-alt"></i> <span>خروج</span></a>
-                </li>
-            `;
-        }
+  // Show screen-share button only for teacher/admin
+  if (currentUser.type==='teacher'||currentUser.type==='admin') {
+    document.getElementById('btn-screen').style.display = 'flex';
+  }
 
-        function toggleSidebar() {
-            const sidebar = document.getElementById('classroom-sidebar');
-            sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
-        }
+  // Load students
+  classStudents = await (window.getUnifiedStudents ? window.getUnifiedStudents(classId) : []);
+  if (!classStudents.length) classStudents = window.DT_20_STUDENTS||[];
 
-        async function sendMessage() {
-            const input = document.querySelector('.chat-input');
-            const text = input.value.trim();
-            if (!text) return;
+  renderStudentGrid(classStudents);
+  renderParticipants(classStudents, classInfo.teacher);
 
-            const msg = {
-                classId: Number(classId),
-                sender: window.userName,
-                text: text,
-                time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
-                timestamp: Date.now()
-            };
+  // Seed demo chat
+  seedDemoChat(classInfo, currentUser);
 
-            // Save to Dexie
-            await db.classroomMessages.add(msg);
+  // Timer
+  setInterval(()=>{ sessionSeconds++; document.getElementById('timer').textContent = formatTime(sessionSeconds); }, 1000);
+}
 
-            // Broadcast to other tabs
-            classroomChannel.postMessage({ type: 'chat', message: msg });
+function applySessionTheme(session) {
+  const subjectSlides = {
+    'العلوم':          { title:'العناصر والمركبات الكيميائية', sub:'مادة العلوم — الوحدة الثانية', bullets:['العنصر: مادة لا يمكن تحليلها بوسائل كيميائية عادية','المركب: مادة تتكون من عنصرين أو أكثر متحدين كيميائياً','الخليط: مادة تتكون من مادتين أو أكثر غير متحدتين كيميائياً'] },
+    'الرياضيات':       { title:'الأعداد الصحيحة والعمليات عليها', sub:'مادة الرياضيات — الفصل الثاني', bullets:['الأعداد الصحيحة تشمل الأعداد الموجبة والسالبة والصفر','جمع عددين موجبين: النتيجة موجبة','جمع عددين سالبين: النتيجة سالبة'] },
+    'اللغة العربية':   { title:'النصوص الأدبية — شعر المتنبي', sub:'مادة اللغة العربية — الوحدة الثالثة', bullets:['المتنبي شاعر عربي كبير من القرن العاشر الميلادي','اشتُهر بفخره وحكمته البالغة','من أشهر قصائده: أنام ملء جفوني عن شوارده'] },
+    'اللغة الإنجليزية':{ title:'Unit 3: Family & Relationships', sub:'English Language — Second Term', bullets:['Vocabulary: family members and relationships','Grammar: Possessive pronouns (my, your, his…)','Reading: A day in the life of a family'] },
+    'التاريخ':         { title:'الحضارة الإسلامية في عصر الازدهار', sub:'مادة التاريخ — الفصل الثالث', bullets:['بغداد عاصمة الخلافة العباسية في القرن الثامن','ازدهار العلوم والطب والفلك في العصر الذهبي','ترجمة الكتب اليونانية ونقل المعرفة'] }
+  };
+  const s = subjectSlides[session.subject] || subjectSlides['العلوم'];
+  document.getElementById('slide-title').textContent = s.title;
+  document.getElementById('slide-subtitle').textContent = s.sub;
+  document.getElementById('slide-bullets').innerHTML = s.bullets.map(b=>`<div class="slide-bullet">${b}</div>`).join('');
+  document.getElementById('session-title').textContent = session.title || s.title;
+}
 
-            addMessageToUI(msg, true);
-            input.value = '';
-        }
+// ── Student Grid ───────────────────────────────────────────────
+function renderStudentGrid(students) {
+  const grid = document.getElementById('students-grid');
+  // Mark ~10% as absent (deterministic)
+  const absentSet = new Set(students.filter((_,i)=>i%11===8).map(s=>s.key));
 
-        function addMessageToUI(msg, isMe) {
-            const chatView = document.getElementById('chat-view');
-            const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${isMe ? 'me' : ''}`;
-            msgDiv.innerHTML = `
-                <div class="message-header">
-                    <span class="message-sender">${msg.sender}</span>
-                    <span class="message-time">${msg.time}</span>
-                </div>
-                <div class="message-text">${msg.text}</div>
-            `;
-            chatView.appendChild(msgDiv);
-            chatView.scrollTop = chatView.scrollHeight;
-        }
+  grid.innerHTML = students.map(s => {
+    const isAbsent = absentSet.has(s.key);
+    const isSpeaking = !isAbsent && s.key.endsWith('3');
+    const micOn2 = !isAbsent && !s.key.endsWith('6') && !s.key.endsWith('9');
+    const camOn2 = !isAbsent && !s.key.endsWith('7');
+    const color = colorFor(s.key);
+    const ini   = initials(s.name);
+    return `
+      <div class="student-tile${isSpeaking?' speaking':''}${isAbsent?' absent-tile':''}" id="tile-${s.key}">
+        ${isAbsent?'<div class="s-absent-badge">غائب</div>':''}
+        <div class="s-avatar" style="background:${color}">${ini}</div>
+        <div class="s-name">${s.name}</div>
+        <div class="s-status">
+          <i class="fas fa-microphone${micOn2?'':'-slash'} ${micOn2?'on':'off'}"></i>
+          <i class="fas fa-video${camOn2?'':'-slash'} ${camOn2?'on':'off'}"></i>
+        </div>
+      </div>`;
+  }).join('');
 
-        function showTab(tab) {
-            const chatView = document.getElementById('chat-view');
-            const participantsView = document.getElementById('participants-view');
-            const input = document.getElementById('chat-input-container');
-            const tabs = document.querySelectorAll('.panel-tab');
+  document.getElementById('p-count').textContent = (students.length+1) + ' مشارك';
+}
 
-            tabs.forEach(t => t.classList.remove('active'));
-            
-            if (tab === 'chat') {
-                chatView.style.display = 'flex';
-                participantsView.style.display = 'none';
-                input.style.display = 'flex';
-                tabs[0].classList.add('active');
-            } else {
-                chatView.style.display = 'none';
-                participantsView.style.display = 'block';
-                input.style.display = 'none';
-                tabs[1].classList.add('active');
-            }
-        }
+// ── Participants Panel ─────────────────────────────────────────
+function renderParticipants(students, teacherName) {
+  const body = document.getElementById('participants-body');
+  const absentSet = new Set(students.filter((_,i)=>i%11===8).map(s=>s.key));
 
-        async function initTeacherMedia() {
-            try {
-                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                document.getElementById('main-video').srcObject = localStream;
-                document.getElementById('self-video').srcObject = localStream;
-                document.getElementById('main-placeholder').style.display = 'none';
-            } catch (err) {
-                console.error("Error accessing media devices:", err);
-                alert("يرجى السماح بالوصول إلى الكاميرا والميكروفون لبدء الحصة");
-            }
-        }
+  const teacherHTML = `
+    <div class="p-item">
+      <div class="p-avatar" style="background:${colorFor(teacherName)}">${initials(teacherName.replace('أ. ',''))}</div>
+      <div class="p-info">
+        <div class="p-name">${teacherName}</div>
+        <div class="p-role">مقدم الحصة</div>
+      </div>
+      <div class="p-icons"><i class="fas fa-microphone on"></i><i class="fas fa-video on"></i></div>
+    </div>`;
 
-        async function initStudentMedia() {
-            try {
-                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                document.getElementById('self-video').srcObject = localStream;
-                document.getElementById('placeholder-text').textContent = "بانتظار بدء المعلم للبث...";
-            } catch (err) {
-                console.error("Error accessing media devices:", err);
-            }
-        }
+  const studentsHTML = students.map(s => {
+    const isAbsent = absentSet.has(s.key);
+    const micOn2  = !isAbsent && !s.key.endsWith('6');
+    const camOn2  = !isAbsent && !s.key.endsWith('7');
+    return `
+      <div class="p-item">
+        <div class="p-avatar" style="background:${colorFor(s.key)}">${initials(s.name)}</div>
+        <div class="p-info">
+          <div class="p-name">${s.name}</div>
+          <div class="p-role">${isAbsent?'<span class="p-absent">غائب</span>':'طالب'}</div>
+        </div>
+        <div class="p-icons">
+          <i class="fas fa-microphone${micOn2?'':'-slash'} ${isAbsent?'off':(micOn2?'on':'off')}"></i>
+          <i class="fas fa-video${camOn2?'':'-slash'} ${isAbsent?'off':(camOn2?'on':'off')}"></i>
+        </div>
+      </div>`;
+  }).join('');
 
-        function toggleMic() {
-            isMicOn = !isMicOn;
-            if (localStream) {
-                localStream.getAudioTracks()[0].enabled = isMicOn;
-            }
-            const btn = document.getElementById('mic-btn');
-            btn.classList.toggle('active');
-            btn.innerHTML = isMicOn ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
-        }
+  body.innerHTML = teacherHTML + studentsHTML;
+}
 
-        function toggleVideo() {
-            isVideoOn = !isVideoOn;
-            if (localStream) {
-                localStream.getVideoTracks()[0].enabled = isVideoOn;
-            }
-            const btn = document.getElementById('video-btn');
-            btn.classList.toggle('active');
-            btn.innerHTML = isVideoOn ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
-            
-            if (currentClass && currentClass.teacherName === window.userName) {
-                document.getElementById('main-placeholder').style.display = isVideoOn ? 'none' : 'flex';
-            }
-        }
+// ── Chat ───────────────────────────────────────────────────────
+const DEMO_MSGS = [
+  { sender:'أ. ياسمين طارق', text:'السلام عليكم ورحمة الله، أبدأ الحصة بمراجعة درس الأسبوع الماضي.', me:false, t:'09:00' },
+  { sender:'أحمد محمد علي', text:'وعليكم السلام يا أستاذة 👋', me:false, t:'09:01' },
+  { sender:'سما سالم حسين', text:'جاهزين يا أستاذة!', me:false, t:'09:01' },
+  { sender:'أ. ياسمين طارق', text:'ممتاز! نبدأ بالسؤال: ما الفرق بين العنصر والمركب؟', me:false, t:'09:02' },
+  { sender:'يوسف صياد مصطفى', text:'العنصر لا يمكن تحليله، أما المركب فيتكون من عنصرين أو أكثر.', me:false, t:'09:03' },
+  { sender:'أ. ياسمين طارق', text:'إجابة ممتازة يا يوسف! 🌟 شاهدوا الشريحة معي.', me:false, t:'09:04' },
+];
 
-        async function toggleScreenShare() {
-            if (!isScreenSharing) {
-                try {
-                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-                    document.getElementById('main-video').srcObject = screenStream;
-                    isScreenSharing = true;
-                    document.getElementById('screen-btn').classList.add('active');
-                    
-                    screenStream.getVideoTracks()[0].onended = () => {
-                        stopScreenShare();
-                    };
-                } catch (err) {
-                    console.error("Error screen sharing:", err);
-                }
-            } else {
-                stopScreenShare();
-            }
-        }
+function seedDemoChat(classInfo, user) {
+  const body = document.getElementById('chat-body');
+  DEMO_MSGS.forEach(m => addMsg(body, m.sender, m.text, m.t, m.me));
+}
 
-        function stopScreenShare() {
-            if (screenStream) {
-                screenStream.getTracks().forEach(track => track.stop());
-            }
-            document.getElementById('main-video').srcObject = localStream;
-            isScreenSharing = false;
-            document.getElementById('screen-btn').classList.remove('active');
-        }
+function addMsg(body, sender, text, t, isMe) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (isMe?'me':'other');
+  div.innerHTML = `
+    <div class="msg-meta">
+      <span class="msg-sender">${sender}</span>
+      <span class="msg-time">${t||now()}</span>
+    </div>
+    <div>${text}</div>`;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
 
-        function leaveClass() {
-            if (confirm("هل أنت متأكد من مغادرة الحصة؟")) {
-                if (localStream) {
-                    localStream.getTracks().forEach(track => track.stop());
-                }
-                window.history.back();
-            }
-        }
+function sendChatMsg() {
+  const inp = document.getElementById('chat-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const name = currentUser ? (currentUser.name||'أنت') : 'أنت';
+  addMsg(document.getElementById('chat-body'), name, txt, now(), true);
+  inp.value = '';
+  // Hide chat badge
+  document.getElementById('chat-badge').style.display='none';
+}
 
-        function toggleParticipants() {
-            const sidePanel = document.getElementById('side-panel');
-            sidePanel.style.display = sidePanel.style.display === 'none' ? 'flex' : 'none';
-        }
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.activeElement.id==='chat-input') sendChatMsg();
+});
 
-        window.onload = initClassroom;
-    </script>
+// ── Tab Switching ──────────────────────────────────────────────
+function switchTab(tab) {
+  ['chat','participants'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('pane-'+t).classList.toggle('visible', t===tab);
+  });
+  if(tab==='chat') document.getElementById('chat-badge').style.display='none';
+}
+
+// ── Control Buttons ────────────────────────────────────────────
+function toggleMic() {
+  micOn = !micOn;
+  const btn = document.getElementById('btn-mic');
+  btn.classList.toggle('muted', !micOn);
+  btn.classList.toggle('active', micOn);
+  btn.innerHTML = `<i class="fas fa-microphone${micOn?'':'-slash'}"></i><span>ميكروفون</span>`;
+}
+function toggleCam() {
+  camOn = !camOn;
+  const btn = document.getElementById('btn-cam');
+  btn.classList.toggle('muted', !camOn);
+  btn.classList.toggle('active', camOn);
+  btn.innerHTML = `<i class="fas fa-video${camOn?'':'-slash'}"></i><span>كاميرا</span>`;
+}
+function toggleScreen() {
+  screenOn = !screenOn;
+  const btn = document.getElementById('btn-screen');
+  btn.classList.toggle('active', screenOn);
+  if(screenOn) { showToast('info','جارٍ مشاركة شاشتك مع المشاركين...'); }
+  else showToast('info','تم إيقاف مشاركة الشاشة.');
+}
+function raiseHand() {
+  handRaised = !handRaised;
+  const btn = document.getElementById('btn-hand');
+  btn.classList.toggle('active', handRaised);
+  btn.innerHTML = `<i class="fas fa-hand-paper"></i><span>${handRaised?'إنزال اليد':'رفع يد'}</span>`;
+  if(handRaised) showToast('info','تم رفع يدك — ستلاحظه المعلمة.');
+}
+function togglePanel() {
+  panelVisible = !panelVisible;
+  document.getElementById('side-panel').style.display = panelVisible ? '' : 'none';
+  document.getElementById('btn-panel').classList.toggle('active', panelVisible);
+}
+function endSession() {
+  if(confirm('هل تريد مغادرة الحصة؟')) goBack();
+}
+function goBack() {
+  try { window.history.back(); } catch(e) {
+    const u = currentUser;
+    if(u && u.type==='teacher') window.location.href='teacher-online-classes.html';
+    else if(u && u.type==='admin') window.location.href='admin-online-classes.html';
+    else window.location.href='student-online-classes.html';
+  }
+}
+
+// ── Helpers ────────────────────────────────────────────────────
+function formatTime(s) {
+  const m=Math.floor(s/60); const sec=s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function now() {
+  const d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function showToast(type,msg){ if(window.showToast) window.showToast(type,msg); else alert(msg); }
+
+window.onload = init;
+</script>
 </body>
 </html>

@@ -1,0 +1,313 @@
+/*
+ * DT Edu — Visual Enhancement Layer (ISEF Edition)
+ * Injected via core.js — works on top of existing styles without breaking them
+ */
+
+/* ── Font Loading ──────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap');
+
+/* ── Root Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --dt-glass:        rgba(255, 255, 255, 0.82);
+  --dt-glass-dark:   rgba(15, 23, 42, 0.78);
+  --dt-glass-border: rgba(255, 255, 255, 0.35);
+  --dt-glow-blue:    rgba(74, 108, 247, 0.45);
+  --dt-glow-purple:  rgba(124, 58, 237, 0.35);
+  --dt-grad-primary: linear-gradient(135deg, #4a6cf7 0%, #7c3aed 100%);
+  --dt-grad-sidebar: linear-gradient(180deg, #0d1b3e 0%, #1a2d6b 55%, #0f2050 100%);
+  --dt-grad-header:  linear-gradient(110deg, #1e3a8a 0%, #3730a3 50%, #4f46e5 100%);
+  --dt-anim-speed:   0.28s;
+}
+
+/* ── Body Background ────────────────────────────────────────────────────────── */
+body:not(.dark-mode) {
+  background: linear-gradient(135deg, #f0f4ff 0%, #eef1ff 50%, #f5f0ff 100%) !important;
+  min-height: 100vh;
+}
+body.dark-mode {
+  background: linear-gradient(135deg, #060c1f 0%, #0b1530 60%, #0a0f20 100%) !important;
+}
+
+/* ── Glassmorphism Cards ────────────────────────────────────────────────────── */
+.stat-card, .dashboard-card, .card-box, .info-card,
+.section-card, .summary-card, .report-card, .payment-card {
+  background: var(--dt-glass) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--dt-glass-border) !important;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.09),
+              0 2px 8px rgba(74, 108, 247, 0.06) !important;
+  transition: transform var(--dt-anim-speed) ease,
+              box-shadow var(--dt-anim-speed) ease !important;
+}
+body.dark-mode .stat-card,
+body.dark-mode .dashboard-card,
+body.dark-mode .card-box,
+body.dark-mode .info-card {
+  background: var(--dt-glass-dark) !important;
+  border-color: rgba(74, 108, 247, 0.22) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Card hover lift + glow */
+.stat-card:hover, .dashboard-card:hover, .card-box:hover, .info-card:hover {
+  transform: translateY(-5px) scale(1.01) !important;
+  box-shadow: 0 20px 50px rgba(74, 108, 247, 0.18),
+              0 4px 16px rgba(74, 108, 247, 0.12) !important;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--dt-grad-sidebar) !important;
+  box-shadow: 4px 0 30px rgba(0, 0, 0, 0.25) !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Menu items */
+.menu-item a {
+  transition: background var(--dt-anim-speed) ease,
+              transform var(--dt-anim-speed) ease,
+              padding var(--dt-anim-speed) ease !important;
+  border-radius: 10px !important;
+  margin: 2px 4px !important;
+}
+.menu-item a:hover, .menu-item.active a {
+  background: rgba(74, 108, 247, 0.28) !important;
+  transform: translateX(-4px) !important;
+  box-shadow: inset 0 0 0 1px rgba(74, 108, 247, 0.4) !important;
+}
+body.ltr .menu-item a:hover, body.ltr .menu-item.active a {
+  transform: translateX(4px) !important;
+}
+.menu-item.active a {
+  background: rgba(74, 108, 247, 0.4) !important;
+  border-right: 3px solid #7c3aed;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────── */
+.header {
+  background: var(--dt-grad-header) !important;
+  box-shadow: 0 4px 24px rgba(79, 70, 229, 0.35) !important;
+}
+.header h1, .header .page-title {
+  font-family: 'Cairo', 'Tajawal', sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.3px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────── */
+.btn-primary, button.primary, .primary-btn,
+button[type="submit"]:not(.no-fx), .save-btn, .add-btn {
+  background: var(--dt-grad-primary) !important;
+  border: none !important;
+  box-shadow: 0 4px 18px rgba(74, 108, 247, 0.4) !important;
+  transition: transform var(--dt-anim-speed) ease,
+              box-shadow var(--dt-anim-speed) ease !important;
+  font-weight: 700 !important;
+}
+.btn-primary:hover, button.primary:hover, .primary-btn:hover,
+button[type="submit"]:not(.no-fx):hover, .save-btn:hover, .add-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 28px rgba(74, 108, 247, 0.6) !important;
+}
+.btn-primary:active, button[type="submit"]:not(.no-fx):active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+/* ── Stat Numbers — Animated Entry ──────────────────────────────────────────── */
+.stat-number, .kpi-number, .count-animated,
+[id*="total-"], [id*="students-count"], [id*="classes-count"] {
+  display: inline-block;
+  animation: dtCountIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes dtCountIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);   }
+}
+
+/* ── Page Entrance ──────────────────────────────────────────────────────────── */
+.main-content {
+  animation: dtPageIn 0.4s ease-out !important;
+}
+@keyframes dtPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Progress Bars ──────────────────────────────────────────────────────────── */
+.progress-bar, .progress-fill, [class*="progress"] > div,
+.skill-bar, .level-bar {
+  background: var(--dt-grad-primary) !important;
+  box-shadow: 0 2px 10px rgba(74, 108, 247, 0.4) !important;
+  border-radius: 100px !important;
+  animation: dtProgressGrow 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: left center;
+}
+body.rtl .progress-bar, body.rtl .progress-fill {
+  transform-origin: right center;
+}
+@keyframes dtProgressGrow {
+  from { transform: scaleX(0); opacity: 0.6; }
+  to   { transform: scaleX(1); opacity: 1;   }
+}
+.progress-track, .progress-bg, [class*="progress-container"] {
+  background: rgba(74, 108, 247, 0.12) !important;
+  border-radius: 100px !important;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────────── */
+table thead th, table thead td {
+  background: linear-gradient(135deg, rgba(74,108,247,0.10), rgba(124,58,237,0.08)) !important;
+  font-weight: 700 !important;
+  font-family: 'Cairo', sans-serif !important;
+  letter-spacing: 0.2px;
+}
+table tbody tr {
+  transition: background-color 0.18s ease, transform 0.18s ease !important;
+}
+table tbody tr:hover {
+  background: rgba(74, 108, 247, 0.07) !important;
+  transform: scale(1.002);
+}
+
+/* ── Badges & Tags ──────────────────────────────────────────────────────────── */
+.badge, .status-badge, .tag {
+  font-weight: 700 !important;
+  font-family: 'Cairo', sans-serif !important;
+  animation: dtBadgeIn 0.3s ease-out;
+}
+@keyframes dtBadgeIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.dt-unread-badge {
+  animation: dtBadgeIn 0.3s ease-out !important;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* ── Sensor Reading Glow ────────────────────────────────────────────────────── */
+.sensor-card, .sensor-value-box, .sensor-widget,
+[class*="sensor"], [id*="sensor"],
+[id*="temp-display"], [id*="hum-display"], [id*="light-display"], [id*="noise-display"] {
+  animation: dtSensorGlow 2.5s ease-in-out infinite !important;
+  border-radius: 14px;
+}
+@keyframes dtSensorGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(74,108,247,0.2), 0 4px 16px rgba(0,0,0,0.06);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(74,108,247,0.5), 0 4px 24px rgba(124,58,237,0.2);
+  }
+}
+
+/* Live Dot Indicator */
+.dt-live-dot, .live-dot, .connection-dot {
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.6);
+  animation: dtLivePulse 1.6s ease-out infinite !important;
+}
+@keyframes dtLivePulse {
+  0%   { transform: scale(1);   box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+  70%  { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(34,197,94,0);   }
+}
+
+/* ── Forms & Inputs ─────────────────────────────────────────────────────────── */
+input:not([type="checkbox"]):not([type="radio"]),
+select, textarea {
+  transition: box-shadow var(--dt-anim-speed) ease,
+              border-color var(--dt-anim-speed) ease !important;
+  border-radius: 10px !important;
+  font-family: 'Cairo', 'Tajawal', sans-serif !important;
+}
+input:focus:not([type="checkbox"]):not([type="radio"]),
+select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.25) !important;
+  border-color: #4a6cf7 !important;
+  outline: none !important;
+}
+
+/* ── Login Page Special Styling ─────────────────────────────────────────────── */
+.login-container, .login-wrapper, .auth-container {
+  background: var(--dt-glass) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--dt-glass-border) !important;
+  box-shadow: 0 20px 60px rgba(74, 108, 247, 0.2) !important;
+  border-radius: 20px !important;
+  animation: dtPageIn 0.6s ease-out !important;
+}
+
+/* Login background animated gradient */
+body.login-page, .login-bg {
+  background: linear-gradient(-45deg, #0d1b3e, #1a2d6b, #0f2050, #1e3a8a, #3730a3) !important;
+  background-size: 400% 400% !important;
+  animation: dtGradientShift 10s ease infinite !important;
+}
+@keyframes dtGradientShift {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+/* ── Notifications & Alerts ─────────────────────────────────────────────────── */
+.notification-item, .alert-item, .notice-card {
+  transition: transform var(--dt-anim-speed) ease !important;
+  border-radius: 12px !important;
+}
+.notification-item:hover, .alert-item:hover {
+  transform: translateX(-3px) !important;
+}
+body.ltr .notification-item:hover, body.ltr .alert-item:hover {
+  transform: translateX(3px) !important;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: rgba(15,23,42,0.05); border-radius: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #4a6cf7, #7c3aed);
+  border-radius: 10px;
+  box-shadow: inset 0 0 4px rgba(255,255,255,0.3);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #7c3aed, #4a6cf7); }
+
+/* ── Transitions ────────────────────────────────────────────────────────────── */
+* { transition-property: color, background-color, border-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease; }
+.sidebar, .main-content, .header {
+  transition: none !important; /* don't flicker layout on page load */
+}
+
+/* ── Chart Canvas Soft Shadow ───────────────────────────────────────────────── */
+canvas {
+  filter: drop-shadow(0 4px 12px rgba(74, 108, 247, 0.12));
+}
+
+/* ── Responsive Mobile Polish ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .stat-card, .dashboard-card {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* ── Dark Mode Overrides ────────────────────────────────────────────────────── */
+body.dark-mode table thead th {
+  background: rgba(74, 108, 247, 0.15) !important;
+}
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(74, 108, 247, 0.3) !important;
+  color: #e2e8f0 !important;
+}
+body.dark-mode .sidebar {
+  background: linear-gradient(180deg, #060c1f 0%, #0b1530 60%, #07111f 100%) !important;
+}

@@ -194,8 +194,25 @@
         else if (st === 'late') late++;
         else present++;
       });
+      const totalAtt = students.length || 20;
+      const attended = present + late;
+      const pct = Math.round((attended / totalAtt) * 100);
       const el = document.getElementById('dt-att-live-summary');
-      if (el) el.textContent = `تاريخ ${dateStr}: حاضر ${present} | متأخر ${late} | غائب ${absent} (الإجمالي: ${students.length} طالبًا — يتم تحديث مقاعد الفصل التفاعلي فور الحفظ)`;
+      if (el) el.textContent = `تاريخ ${dateStr}: حاضر ${present} | متأخر ${late} | غائب ${absent} — نسبة الحضور الفعلية: ${pct}% (${attended}/${totalAtt} طالبًا)`;
+
+      // Sync teacher-dashboard top KPI & Attendance Card progress bar to REAL attendance!
+      const attValEl = document.getElementById('attendance-value');
+      if (attValEl) attValEl.textContent = `${pct}%`;
+      const attCard = document.getElementById('teacher-students-card')?.closest('.dashboard-card');
+      if (attCard) {
+        const fill = attCard.querySelector('.progress-fill');
+        if (fill) fill.style.width = `${pct}%`;
+        attCard.querySelectorAll('p, div, span').forEach(node => {
+          if (node.children.length === 0 && node.textContent && node.textContent.includes('نسبة الحضور')) {
+            node.textContent = `نسبة الحضور المسجلة: ${pct}% (${attended}/${totalAtt} طالبًا)`;
+          }
+        });
+      }
     }
     refreshSummary();
     document.getElementById('dt-att-date').addEventListener('change', refreshSummary);

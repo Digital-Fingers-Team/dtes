@@ -144,6 +144,55 @@
   }
 
   
+  // --- Inject dt-visual-fx.css (ISEF visual enhancement layer) ---
+  if (!document.getElementById("dtedu-visual-fx-link")) {
+    var vfxLink = document.createElement("link");
+    vfxLink.id  = "dtedu-visual-fx-link";
+    vfxLink.rel = "stylesheet";
+    vfxLink.href = "dt-visual-fx.css";
+    document.head.appendChild(vfxLink);
+  }
+
+  // --- Inject dt-enhancements.js (Chart.js defaults, counters, reveal) ---
+  if (!document.getElementById("dtedu-enhancements-script")) {
+    var enhScript = document.createElement("script");
+    enhScript.id  = "dtedu-enhancements-script";
+    enhScript.src = "dt-enhancements.js";
+    enhScript.defer = true;
+    document.head.appendChild(enhScript);
+  }
+
+  // --- Animated Counter Utility ---
+  window.dtAnimateCounter = function(el, target, duration) {
+    if (!el || isNaN(target)) return;
+    var start = 0, startTime = null;
+    function step(ts) {
+      if (!startTime) startTime = ts;
+      var prog = Math.min((ts - startTime) / duration, 1);
+      var ease = 1 - Math.pow(1 - prog, 3);
+      el.textContent = Math.round(start + (target - start) * ease);
+      if (prog < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  };
+
+  function runCounterAnimations() {
+    var selectors = [
+      '#total-students','#students-count','#totalStudents','#stat-students',
+      '#total-teachers','#teachers-count','#total-classes','#classes-count',
+      '.stat-number','.kpi-number','.count-animated'
+    ];
+    document.querySelectorAll(selectors.join(',')).forEach(function(el) {
+      var val = parseInt((el.textContent || '').replace(/[^0-9]/g,''), 10);
+      if (!isNaN(val) && val > 0) window.dtAnimateCounter(el, val, 1100);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(runCounterAnimations, 300); });
+  } else {
+    setTimeout(runCounterAnimations, 300);
+  }
+
   // --- Global Non-Destructive Visual Polish Layer (DT Edu Unified UI) ---
   if (!document.getElementById("dtedu-polish-style")) {
     var ps = document.createElement("style");

@@ -473,7 +473,7 @@
     <script src="db.js"></script>
     <script src="core.js"></script>
     <script>
-        const teacherName = "أ. محمد علي"; // Mock current teacher
+        const teacherName = (JSON.parse(localStorage.getItem("currentUser") || "{}").name) || "معلم المادة";
 
         document.addEventListener('DOMContentLoaded', loadClasses);
 

@@ -4407,7 +4407,7 @@
                 { label: 'DHT11 الحرارة', val: iotState.temp.toFixed(1) + ' °C', color: iotState.temp >= iotState.alarmThreshold ? '#ef4444' : '#34d399' },
                 { label: 'DHT11 الرطوبة', val: Math.round(iotState.hum) + ' %', color: '#38bdf8' },
                 { label: 'LDR الإضاءة', val: Math.round(iotState.ldr) + ' lux', color: '#fbbf24' },
-                { label: 'الحضور الصفي', val: '20 / 20', color: '#a78bfa' }
+                { label: 'الحضور الصفي', val: ((typeof dtLiveState !== 'undefined' ? dtLiveState.presentCount : 20) + ' / 20'), color: (typeof dtLiveState !== 'undefined' && dtLiveState.presentCount < 20 ? '#fbbf24' : '#a78bfa') }
             ];
             const cw = 215, ch = 125, gap = 22;
             const startX = (w - (cw * 4 + gap * 3)) / 2;
@@ -5909,7 +5909,9 @@
             const elPerf = document.getElementById('performance-kpi');
             const elComf = document.getElementById('comfort-kpi');
             if (elEng) elEng.textContent = `${avgs.avgEngagement}%`;
-            if (elAtt) elAtt.textContent = `100%`;
+            const livePresent = (typeof dtLiveState !== 'undefined' && typeof dtLiveState.presentCount === 'number') ? dtLiveState.presentCount : avgs.total;
+            const livePct = Math.round((livePresent / (avgs.total || 20)) * 100);
+            if (elAtt) elAtt.textContent = `${livePct}%`;
             if (elPerf) elPerf.textContent = `${avgs.avgPerformance}%`;
             if (elComf) elComf.textContent = comfort !== null ? `${comfort}%` : '--';
         };
@@ -5949,10 +5951,17 @@
                     <div class="twin-data-row"><span class="twin-data-label">التوصية:</span><span class="twin-data-value">${rec}</span></div>
                 `;
             } else if (activeTwinTab === 'attendance') {
+                const livePresent = (typeof dtLiveState !== 'undefined' && typeof dtLiveState.presentCount === 'number') ? dtLiveState.presentCount : avgs.total;
+                const liveAbsent = (typeof dtLiveState !== 'undefined' && Array.isArray(dtLiveState.absentList)) ? dtLiveState.absentList : [];
+                const liveLate = (typeof dtLiveState !== 'undefined' && Array.isArray(dtLiveState.lateList)) ? dtLiveState.lateList : [];
+                const livePct = Math.round((livePresent / (avgs.total || 20)) * 100);
+                const statusTxt = liveAbsent.length === 0
+                    ? (liveLate.length ? `مكتمل (متأخر: ${liveLate.length})` : 'مكتمل الحضور')
+                    : `غائب: ${liveAbsent.length} (${liveAbsent.slice(0,3).join('، ')}${liveAbsent.length > 3 ? '...' : ''})`;
                 content = `
-                    <div class="twin-data-row"><span class="twin-data-label">عدد الطلاب الحاضرين:</span><span class="twin-data-value">${avgs.total}/${avgs.total}</span></div>
-                    <div class="twin-data-row"><span class="twin-data-label">نسبة الحضور:</span><span class="twin-data-value">100%</span></div>
-                    <div class="twin-data-row"><span class="twin-data-label">حالة الفصل:</span><span class="twin-data-value">مكتمل الحضور</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">عدد الطلاب الحاضرين:</span><span class="twin-data-value">${livePresent}/${avgs.total}</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">نسبة الحضور:</span><span class="twin-data-value">${livePct}%</span></div>
+                    <div class="twin-data-row"><span class="twin-data-label">حالة الفصل:</span><span class="twin-data-value">${statusTxt}</span></div>
                 `;
             } else {
                 content = `
@@ -6040,6 +6049,8 @@
             if (attKpi) attKpi.textContent = `${Math.round((present / 20) * 100)}%`;
             const presentEl = document.getElementById('students-present-count');
             if (presentEl) presentEl.textContent = `${present}/20`;
+            if (typeof updateKPIs === 'function') updateKPIs();
+            if (typeof updateTwinDataDisplay === 'function') updateTwinDataDisplay(activeTwinTab);
             if (typeof updateSmartBoardTexture === 'function') updateSmartBoardTexture();
         }
 
