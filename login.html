@@ -509,7 +509,7 @@
     </div>
 
     <!-- Form -->
-    <form id="login-form" autocomplete="on" action="javascript:void(0)" method="post">
+    <form id="login-form" autocomplete="on" action="javascript:void(0);" method="post" onsubmit="return false;">
       <div class="form-group">
         <label for="username">
           <i class="fas fa-user"></i>
@@ -561,22 +561,20 @@
 
 <div id="toast-box"></div>
 
-<script src="db.js"></script>
-<script src="core.js"></script>
+<!-- db.js deferred — only for data seeding in other pages, NOT for auth here -->
+<script src="db.js" defer></script>
+<script src="core.js" defer></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
-   STATIC USERS (match db.js names)
+   USERS TABLE — single source of truth for auth (no db.js needed)
 ════════════════════════════════════════════════════════════════ */
-const staticUsers = [
-  // Admin
-  { username:"admin",   password:"admin123", type:"admin",   name:"مدير النظام",        nameEn:"System Administrator" },
-  // Teachers
-  { username:"علوم",    password:"Science123",  type:"teacher", name:"أ. ياسمين طارق",   nameEn:"Ms. Yasmin Tarek",   subject:"science" },
-  { username:"رياضة",   password:"Math123",     type:"teacher", name:"أ. كريم محمد",      nameEn:"Mr. Karim Mohamed",  subject:"math"    },
-  { username:"عربي",    password:"Arabi123",    type:"teacher", name:"أ. سامي الجوهري",   nameEn:"Mr. Sami Al-Jawhari",subject:"arabic"  },
-  { username:"إنجليزي", password:"English123",  type:"teacher", name:"أ. ريم الشريف",    nameEn:"Ms. Reem Al-Shareef",subject:"english" },
-  { username:"تاريخ",   password:"History123",  type:"teacher", name:"أ. نورهان سيد",    nameEn:"Ms. Nourhan Sayed",  subject:"history" },
-  // Students (60 total; login with student1-student12 covers demo)
+var USERS = [
+  { username:"admin",    password:"admin123",   type:"admin",   name:"مدير النظام",        nameEn:"System Administrator", subject:"" },
+  { username:"علوم",     password:"Science123", type:"teacher", name:"أ. ياسمين طارق",    nameEn:"Ms. Yasmin Tarek",     subject:"science" },
+  { username:"رياضة",   password:"Math123",    type:"teacher", name:"أ. كريم محمد",       nameEn:"Mr. Karim Mohamed",    subject:"math"    },
+  { username:"عربي",    password:"Arabi123",   type:"teacher", name:"أ. سامي الجوهري",   nameEn:"Mr. Sami Al-Jawhari",  subject:"arabic"  },
+  { username:"إنجليزي", password:"English123", type:"teacher", name:"أ. ريم الشريف",     nameEn:"Ms. Reem Al-Shareef",  subject:"english" },
+  { username:"تاريخ",   password:"History123", type:"teacher", name:"أ. نورهان سيد",     nameEn:"Ms. Nourhan Sayed",    subject:"history" },
   { username:"student1",  password:"student123", type:"student", name:"أحمد محمد علي",      nameEn:"Ahmed Mohamed Ali"    },
   { username:"student2",  password:"student123", type:"student", name:"محمد أحمد حسن",      nameEn:"Mohamed Ahmed Hassan" },
   { username:"student3",  password:"student123", type:"student", name:"علي حسن محمود",      nameEn:"Ali Hassan Mahmoud"   },
@@ -589,7 +587,6 @@ const staticUsers = [
   { username:"student10", password:"student123", type:"student", name:"ياسر سعيد طارق",     nameEn:"Yasser Saeed Tariq"   },
   { username:"student11", password:"student123", type:"student", name:"وليد طارق ياسر",     nameEn:"Waleed Tariq Yasser"  },
   { username:"student12", password:"student123", type:"student", name:"عمرو ياسر وليد",     nameEn:"Amr Yasser Waleed"    },
-  // Parents
   { username:"parent1",  password:"parent123", type:"parent", name:"محمد علي أحمد",      nameEn:"Mohamed Ali Ahmed"    },
   { username:"parent2",  password:"parent123", type:"parent", name:"أحمد حسن محمد",      nameEn:"Ahmed Hassan Mohamed" },
   { username:"parent3",  password:"parent123", type:"parent", name:"حسن محمود علي",      nameEn:"Hassan Mahmoud Ali"   },
@@ -603,6 +600,9 @@ const staticUsers = [
   { username:"parent11", password:"parent123", type:"parent", name:"طارق ياسر وليد",     nameEn:"Tariq Yasser Waleed"  },
   { username:"parent12", password:"parent123", type:"parent", name:"ياسر وليد عمرو",     nameEn:"Yasser Waleed Amr"    }
 ];
+
+/* Legacy alias so other scripts that reference staticUsers still work */
+var staticUsers = USERS;
 
 /* ════════════════════════════════════════════════════════════════
    PARTICLE BACKGROUND
@@ -846,122 +846,103 @@ function showToast(type, msg){
 }
 
 /* ════════════════════════════════════════════════════════════════
-   AUTH
+   AUTH — purely synchronous, zero db.js dependency
 ════════════════════════════════════════════════════════════════ */
-async function authenticateUser(loginValue, password){
-  try {
-    if(!db.isOpen()) await db.open();
-    let dbUser = await db.users.where('email').equals(loginValue).first();
-    if(!dbUser){
-      const all = await db.users.toArray();
-      dbUser = all.find(u=>u.name&&u.name.trim().toLowerCase()===loginValue.trim().toLowerCase());
-    }
-    if(dbUser && dbUser.password===password){
-      if(dbUser.status && dbUser.status!=='active' && dbUser.status!=='pending') return null;
-      return { id:dbUser.id, username:dbUser.email, password:dbUser.password,
-               type:dbUser.type, name:dbUser.name, nameEn:dbUser.name,
-               email:dbUser.email, subject:dbUser.subject||'',
-               class:dbUser.class||'', status:dbUser.status||'active',
-               avatar:dbUser.avatar||dbUser.name.charAt(0) };
-    }
-    return staticUsers.find(u=>(u.username===loginValue||u.name===loginValue||u.nameEn===loginValue)&&u.password===password)||null;
-  } catch(e){
-    console.error('Auth error:',e);
-    return staticUsers.find(u=>(u.username===loginValue||u.name===loginValue)&&u.password===password)||null;
-  }
+function findUser(loginValue, password) {
+  var v = loginValue.trim();
+  return USERS.find(function(u) {
+    return (u.username === v || u.name === v || u.nameEn === v) && u.password === password;
+  }) || null;
 }
 
-function redirectToDashboard(type){
-  const map = { student:'student-dashboard.html', teacher:'teacher-dashboard.html',
-                admin:'admin-dashboard.html',   parent:'parent-dashboard.html' };
-  window.location.href = map[type]||'login.html';
-}
+var DASHBOARD = {
+  admin:   'admin-dashboard.html',
+  teacher: 'teacher-dashboard.html',
+  student: 'student-dashboard.html',
+  parent:  'parent-dashboard.html'
+};
 
 /* ════════════════════════════════════════════════════════════════
-   CORE LOGIN LOGIC — shared by form submit AND quickLogin()
+   CORE LOGIN — called by form submit AND quick-login buttons
 ════════════════════════════════════════════════════════════════ */
-async function doLogin(login, pass) {
-  if(!login||!pass){
-    showToast('error', lang==='ar'?'الرجاء إدخال اسم المستخدم وكلمة المرور':'Please enter username and password');
+function doLogin(loginValue, password) {
+  var v = (loginValue || '').trim();
+  var p = password || '';
+
+  if (!v || !p) {
+    showToast('error', lang === 'ar' ? 'الرجاء إدخال اسم المستخدم وكلمة المرور' : 'Please enter username and password');
     return;
   }
-  const btn  = document.getElementById('login-btn');
-  const icon = document.getElementById('btn-icon');
-  const txt  = document.getElementById('btn-text');
-  btn.disabled=true;
-  icon.className='fas fa-spinner fa-spin';
-  txt.textContent = lang==='ar'?'جاري تسجيل الدخول…':'Signing in…';
 
-  const resetBtn = ()=>{ btn.disabled=false; icon.className='fas fa-sign-in-alt'; txt.textContent=TR[lang]['btn-text']; };
+  var btn  = document.getElementById('login-btn');
+  var icon = document.getElementById('btn-icon');
+  var txt  = document.getElementById('btn-text');
+  btn.disabled = true;
+  icon.className = 'fas fa-spinner fa-spin';
+  txt.textContent = lang === 'ar' ? 'جاري تسجيل الدخول…' : 'Signing in…';
 
-  try {
-    let user = await authenticateUser(login, pass);
-    if(user){
-      // Auto-correct selected type if needed
-      if(user.type && selectedType!==user.type){
-        selectedType=user.type; setUserType(user.type);
-      }
-      if(user.status && user.status!=='active'){
-        showToast('error', lang==='ar'?'الحساب غير نشط، تواصل مع المدير':'Account inactive');
-        resetBtn(); return;
-      }
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      localStorage.setItem('currentLanguage', lang);
-      if(document.getElementById('remember').checked){
-        localStorage.setItem('rememberMe','true');
-        localStorage.setItem('savedUsername', login);
-      } else {
-        localStorage.removeItem('rememberMe');
-        localStorage.removeItem('savedUsername');
-      }
-      showToast('success', lang==='ar'?'تم تسجيل الدخول بنجاح ✓':'Login successful ✓');
-      setTimeout(()=>redirectToDashboard(user.type), 500);
+  function resetBtn() {
+    btn.disabled = false;
+    icon.className = 'fas fa-sign-in-alt';
+    txt.textContent = TR[lang]['btn-text'];
+  }
+
+  var user = findUser(v, p);
+
+  if (user) {
+    /* Sync the type selector to matched user */
+    setUserType(user.type);
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    localStorage.setItem('currentLanguage', lang);
+    if (document.getElementById('remember').checked) {
+      localStorage.setItem('rememberMe', 'true');
+      localStorage.setItem('savedUsername', v);
     } else {
-      showToast('error', lang==='ar'?'بيانات الدخول غير صحيحة':'Invalid credentials');
-      resetBtn();
+      localStorage.removeItem('rememberMe');
+      localStorage.removeItem('savedUsername');
     }
-  } catch(err){
-    console.error(err);
-    showToast('error', lang==='ar'?'خطأ أثناء تسجيل الدخول':'Login error');
+    showToast('success', lang === 'ar' ? 'تم تسجيل الدخول بنجاح ✓' : 'Login successful ✓');
+    setTimeout(function() {
+      window.location.href = DASHBOARD[user.type] || 'login.html';
+    }, 450);
+  } else {
+    showToast('error', lang === 'ar' ? 'بيانات الدخول غير صحيحة' : 'Invalid credentials');
     resetBtn();
   }
 }
 
-/* Form submit — calls doLogin(), e.preventDefault() stops GET navigation */
-document.getElementById('login-form').addEventListener('submit', function(e){
-  e.preventDefault();
-  e.stopPropagation();
-  const login = document.getElementById('username').value.trim();
-  const pass  = document.getElementById('password').value;
-  doLogin(login, pass);
-  return false;
-});
+/* ════════════════════════════════════════════════════════════════
+   FORM SUBMIT — triple prevention of GET navigation
+════════════════════════════════════════════════════════════════ */
+(function() {
+  var form = document.getElementById('login-form');
+  form.setAttribute('onsubmit', 'return false;');      /* HTML attribute fallback */
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var v = document.getElementById('username').value;
+    var p = document.getElementById('password').value;
+    doLogin(v, p);
+    return false;
+  }, true);                                            /* capture phase — fires first */
+
+  /* Enter key on inputs */
+  ['username', 'password'].forEach(function(id) {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); doLogin(document.getElementById('username').value, document.getElementById('password').value); }
+    });
+  });
+})();
 
 /* ════════════════════════════════════════════════════════════════
-   DB INIT + REMEMBER ME
+   REMEMBER ME RESTORE
 ════════════════════════════════════════════════════════════════ */
-async function initDB(){
-  try {
-    if(!db.isOpen()) await db.open();
-    const count = await db.users.count();
-    if(count===0){
-      await db.users.bulkAdd(staticUsers.map(u=>({
-        name:u.name, email:u.username.includes('@')?u.username:u.username+'@dtedu.com',
-        password:u.password, type:u.type, subject:u.subject||'',
-        status:'active', registrationDate:new Date().toISOString().split('T')[0],
-        avatar:'https://ui-avatars.com/api/?name='+encodeURIComponent(u.name)+'&background=random'
-      })));
-    }
-  } catch(e){ console.error('DB init:',e); }
-}
-
-(async()=>{
-  await initDB();
-  const rm=localStorage.getItem('rememberMe');
-  const su=localStorage.getItem('savedUsername');
-  if(rm==='true'&&su){
-    document.getElementById('username').value=su;
-    document.getElementById('remember').checked=true;
+(function() {
+  var rm = localStorage.getItem('rememberMe');
+  var su = localStorage.getItem('savedUsername');
+  if (rm === 'true' && su) {
+    document.getElementById('username').value  = su;
+    document.getElementById('remember').checked = true;
   }
 })();
 </script>
