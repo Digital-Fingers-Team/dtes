@@ -509,7 +509,7 @@
     </div>
 
     <!-- Form -->
-    <form id="login-form" autocomplete="on" onsubmit="event.preventDefault();">
+    <form id="login-form" autocomplete="on" action="javascript:void(0)" method="post">
       <div class="form-group">
         <label for="username">
           <i class="fas fa-user"></i>
@@ -607,9 +607,8 @@ const staticUsers = [
 /* ════════════════════════════════════════════════════════════════
    PARTICLE BACKGROUND
 ════════════════════════════════════════════════════════════════ */
-(function(){ try {
+(function(){
   const cv = document.getElementById('ptx');
-  if(!cv) return;
   const cx = cv.getContext('2d');
   let W, H, pts;
 
@@ -658,13 +657,14 @@ const staticUsers = [
     requestAnimationFrame(tick);
   }
   tick();
-} catch(e){ console.warn('Particles error:',e); } })();
+})();
 
 /* ════════════════════════════════════════════════════════════════
    LIVE SENSOR SIMULATION
 ════════════════════════════════════════════════════════════════ */
-(function(){ try {
+(function(){
   let t=0;
+  const paths=[];
   const W_PATH=400;
   function waveTick(){
     t+=0.025;
@@ -704,7 +704,7 @@ const staticUsers = [
   function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
   function setBar(id,pct){ const el=document.getElementById(id); if(el) el.style.width=Math.min(100,Math.max(0,pct))+'%'; }
   waveTick();
-} catch(e){ console.warn('Sensor sim error:',e); } })();
+})();
 
 /* ════════════════════════════════════════════════════════════════
    LANGUAGE
@@ -809,11 +809,12 @@ function quickLogin(role){
   document.getElementById('username').value = q.u;
   document.getElementById('password').value = q.p;
   setUserType(q.type);
+  // Brief visual feedback then call login logic directly (avoid form GET submission)
   const btn = document.getElementById('login-btn');
   btn.style.background='linear-gradient(135deg,#059669,#10b981)';
   setTimeout(()=>{
     btn.style.background='';
-    doLogin();  // call handler directly — no form submission, no URL params
+    doLogin(q.u, q.p);
   }, 350);
 }
 
@@ -877,11 +878,9 @@ function redirectToDashboard(type){
 }
 
 /* ════════════════════════════════════════════════════════════════
-   FORM SUBMIT
+   CORE LOGIN LOGIC — shared by form submit AND quickLogin()
 ════════════════════════════════════════════════════════════════ */
-async function doLogin(){
-  const login = document.getElementById('username').value.trim();
-  const pass  = document.getElementById('password').value;
+async function doLogin(login, pass) {
   if(!login||!pass){
     showToast('error', lang==='ar'?'الرجاء إدخال اسم المستخدم وكلمة المرور':'Please enter username and password');
     return;
@@ -893,21 +892,18 @@ async function doLogin(){
   icon.className='fas fa-spinner fa-spin';
   txt.textContent = lang==='ar'?'جاري تسجيل الدخول…':'Signing in…';
 
+  const resetBtn = ()=>{ btn.disabled=false; icon.className='fas fa-sign-in-alt'; txt.textContent=TR[lang]['btn-text']; };
+
   try {
     let user = await authenticateUser(login, pass);
     if(user){
+      // Auto-correct selected type if needed
       if(user.type && selectedType!==user.type){
         selectedType=user.type; setUserType(user.type);
       }
-      if(selectedType && user.type!==selectedType){
-        showToast('error', lang==='ar'?'نوع المستخدم غير صحيح':'Incorrect user type');
-        btn.disabled=false; icon.className='fas fa-sign-in-alt';
-        txt.textContent=TR[lang]['btn-text']; return;
-      }
       if(user.status && user.status!=='active'){
         showToast('error', lang==='ar'?'الحساب غير نشط، تواصل مع المدير':'Account inactive');
-        btn.disabled=false; icon.className='fas fa-sign-in-alt';
-        txt.textContent=TR[lang]['btn-text']; return;
+        resetBtn(); return;
       }
       localStorage.setItem('currentUser', JSON.stringify(user));
       localStorage.setItem('currentLanguage', lang);
@@ -922,21 +918,23 @@ async function doLogin(){
       setTimeout(()=>redirectToDashboard(user.type), 500);
     } else {
       showToast('error', lang==='ar'?'بيانات الدخول غير صحيحة':'Invalid credentials');
-      btn.disabled=false; icon.className='fas fa-sign-in-alt';
-      txt.textContent=TR[lang]['btn-text'];
+      resetBtn();
     }
   } catch(err){
     console.error(err);
     showToast('error', lang==='ar'?'خطأ أثناء تسجيل الدخول':'Login error');
-    btn.disabled=false; icon.className='fas fa-sign-in-alt';
-    txt.textContent=TR[lang]['btn-text'];
+    resetBtn();
   }
 }
 
-// Wire form submit → doLogin (e.preventDefault already on form onsubmit)
+/* Form submit — calls doLogin(), e.preventDefault() stops GET navigation */
 document.getElementById('login-form').addEventListener('submit', function(e){
   e.preventDefault();
-  doLogin();
+  e.stopPropagation();
+  const login = document.getElementById('username').value.trim();
+  const pass  = document.getElementById('password').value;
+  doLogin(login, pass);
+  return false;
 });
 
 /* ════════════════════════════════════════════════════════════════
