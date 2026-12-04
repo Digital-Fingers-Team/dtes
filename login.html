@@ -382,7 +382,7 @@
         <div class="sc-logo-text">DT Edu</div>
         <div class="sc-isef-badge">
           <span class="dot"></span>
-          <span id="sc-isef-lbl">الفصل الذكي المتصل — ISEF 2025</span>
+          <span id="sc-isef-lbl">الفصل الذكي المتصل — ISEF 2026</span>
         </div>
       </div>
     </div>
@@ -552,7 +552,7 @@
     </form>
 
     <div class="lp-footer">
-      <p id="lp-footer">© 2025 DT Edu — جميع الحقوق محفوظة</p>
+      <p id="lp-footer">© 2026 DT Edu — جميع الحقوق محفوظة</p>
     </div>
 
   </div><!-- /login-panel -->
@@ -724,8 +724,8 @@ const TR = {
     'lbl-password':'كلمة المرور',
     'lbl-remember':'تذكرني', 'lbl-forgot':'نسيت كلمة المرور؟',
     'btn-text':'تسجيل الدخول',
-    'lp-footer':'© 2025 DT Edu — جميع الحقوق محفوظة',
-    'sc-isef-lbl':'الفصل الذكي المتصل — ISEF 2025',
+    'lp-footer':'© 2026 DT Edu — جميع الحقوق محفوظة',
+    'sc-isef-lbl':'الفصل الذكي المتصل — ISEF 2026',
     'sc-tagline':'منصة التوأم الرقمي التعليمية — تربط <strong>حساسات ESP32</strong> الحقيقية بلوحات التحكم الذكية في الوقت الفعلي',
     'sl-temp':'درجة الحرارة','sl-hum':'الرطوبة','sl-lux':'الإضاءة','sl-noise':'الضوضاء',
     'stl-students':'طالب','stl-teachers':'معلم','stl-classes':'فصول','stl-subjects':'مواد',
@@ -743,8 +743,8 @@ const TR = {
     'lbl-password':'Password',
     'lbl-remember':'Remember me', 'lbl-forgot':'Forgot password?',
     'btn-text':'Sign In',
-    'lp-footer':'© 2025 DT Edu — All Rights Reserved',
-    'sc-isef-lbl':'Smart Connected Classroom — ISEF 2025',
+    'lp-footer':'© 2026 DT Edu — All Rights Reserved',
+    'sc-isef-lbl':'Smart Connected Classroom — ISEF 2026',
     'sc-tagline':'Digital Twin Education Platform — Connecting live <strong>ESP32 sensors</strong> to smart dashboards in real-time',
     'sl-temp':'Temperature','sl-hum':'Humidity','sl-lux':'Light Level','sl-noise':'Noise Level',
     'stl-students':'Students','stl-teachers':'Teachers','stl-classes':'Classes','stl-subjects':'Subjects',
@@ -753,21 +753,26 @@ const TR = {
 };
 
 function applyLang(){
+  if (!TR[lang]) lang = 'ar';
   document.documentElement.lang = lang;
   document.body.dir = lang==='ar'?'rtl':'ltr';
-  if(lang==='ltr') document.body.classList.add('ltr');
+  if(lang==='en') document.body.classList.add('ltr');
   else document.body.classList.remove('ltr');
   const t = TR[lang];
   Object.keys(t).forEach(k=>{
+    if(k==='lang-btn') return;
     const el=document.getElementById(k);
     if(!el) return;
     if(k==='sc-tagline') el.innerHTML=t[k];
     else el.textContent=t[k];
   });
-  document.getElementById('lang-text').textContent = t['lang-btn'];
+  const langTextEl = document.getElementById('lang-text');
+  if(langTextEl) langTextEl.textContent = t['lang-btn'];
   // placeholder
-  document.getElementById('username').placeholder = lang==='ar'?'أدخل اسم المستخدم':'Enter username';
-  document.getElementById('password').placeholder = lang==='ar'?'أدخل كلمة المرور':'Enter password';
+  const uEl = document.getElementById('username');
+  const pEl = document.getElementById('password');
+  if(uEl) uEl.placeholder = lang==='ar'?'أدخل اسم المستخدم':'Enter username';
+  if(pEl) pEl.placeholder = lang==='ar'?'أدخل كلمة المرور':'Enter password';
 }
 document.getElementById('lang-btn').addEventListener('click',()=>{
   lang = lang==='ar'?'en':'ar';
@@ -849,9 +854,15 @@ function showToast(type, msg){
    AUTH — purely synchronous, zero db.js dependency
 ════════════════════════════════════════════════════════════════ */
 function findUser(loginValue, password) {
-  var v = loginValue.trim();
+  var v = (loginValue || '').trim();
+  var vLower = v.toLowerCase();
   return USERS.find(function(u) {
-    return (u.username === v || u.name === v || u.nameEn === v) && u.password === password;
+    return (
+      u.username === v ||
+      u.username.toLowerCase() === vLower ||
+      u.name === v ||
+      (u.nameEn && u.nameEn.toLowerCase() === vLower)
+    ) && u.password === password;
   }) || null;
 }
 
