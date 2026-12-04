@@ -176,22 +176,7 @@
     requestAnimationFrame(step);
   };
 
-  function runCounterAnimations() {
-    var selectors = [
-      '#total-students','#students-count','#totalStudents','#stat-students',
-      '#total-teachers','#teachers-count','#total-classes','#classes-count',
-      '.stat-number','.kpi-number','.count-animated'
-    ];
-    document.querySelectorAll(selectors.join(',')).forEach(function(el) {
-      var val = parseInt((el.textContent || '').replace(/[^0-9]/g,''), 10);
-      if (!isNaN(val) && val > 0) window.dtAnimateCounter(el, val, 1100);
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() { setTimeout(runCounterAnimations, 300); });
-  } else {
-    setTimeout(runCounterAnimations, 300);
-  }
+  // Counter animations are handled cleanly once by dt-enhancements.js
 
   // --- Global Non-Destructive Visual Polish Layer (DT Edu Unified UI) ---
   if (!document.getElementById("dtedu-polish-style")) {
@@ -247,8 +232,8 @@
         if (!u || !u.type) return true;
         if (page.startsWith('admin-') && u.type !== 'admin') return false;
         if (page.startsWith('teacher-') && u.type !== 'teacher' && u.type !== 'admin') return false;
-        if (page.startsWith('student-') && u.type !== 'student' && u.type !== 'admin') return false;
-        if (page.startsWith('parent-') && u.type !== 'parent' && u.type !== 'admin') return false;
+        if (page.startsWith('student-') && u.type !== 'student') return false;
+        if (page.startsWith('parent-') && u.type !== 'parent') return false;
       } catch (e) {}
       return true;
     };
@@ -476,6 +461,42 @@
         }
       });
     } catch (e) {}
+  }
+
+
+  // =========================================================================
+  // --- UNIFIED SECURE LOGOUT HANDLER (CLEARS currentUser ON ALL PAGES) ---
+  // =========================================================================
+  window.dtLogout = function(redirectTo) {
+    try {
+      localStorage.removeItem('currentUser');
+      sessionStorage.removeItem('dt_nav_stack');
+    } catch (e) {}
+    window.location.href = redirectTo || 'login.html';
+  };
+
+  function bindGlobalLogoutHandlers() {
+    document.querySelectorAll('a, button').forEach(function(el) {
+      if (el.dataset.dtLogoutBound) return;
+      var txt = (el.textContent || '').trim();
+      var isLogout = el.classList.contains('logout-btn') ||
+                     el.id === 'logout-btn' ||
+                     el.querySelector('.fa-sign-out-alt') !== null ||
+                     txt.indexOf('تسجيل الخروج') !== -1 ||
+                     txt.toLowerCase() === 'logout';
+      if (!isLogout) return;
+      el.dataset.dtLogoutBound = '1';
+      el.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        window.dtLogout('login.html');
+      }, true);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindGlobalLogoutHandlers);
+  } else {
+    bindGlobalLogoutHandlers();
   }
 
   window.dtRefreshUnreadBadges = updateUnreadMessageBadges;

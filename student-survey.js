@@ -77,6 +77,13 @@
       .dt-survey-note { font-size: 11.5px; color: #64748b; }
       .dt-survey-submit { background: #00b894; color: #fff; border: none; padding: 10px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
       .dt-survey-submit:hover { background: #009e7f; }
+      body.dark-mode .dt-survey-modal { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+      body.dark-mode .dt-q-card { background: #0f172a; border-color: #334155; }
+      body.dark-mode .dt-q-title { color: #f8fafc; }
+      body.dark-mode .dt-opt-label:hover { background: rgba(74,108,247,0.22); }
+      body.dark-mode .dt-other-input { background: #1e293b; color: #f8fafc; border-color: #475569; }
+      body.dark-mode .dt-survey-footer { background: #0f172a; border-top-color: #334155; }
+      body.dark-mode .dt-survey-note { color: #94a3b8; }
     `;
     document.head.appendChild(st);
   }
@@ -188,7 +195,12 @@
       btn.className = 'dt-survey-fab';
       btn.innerHTML = '<span>📋</span><span>تحديث استبيان التفضيلات</span>';
       btn.addEventListener('click', () => {
-        const ov = buildModal(existing ? existing.answers : null);
+        let latest = existing;
+        try {
+          const freshRaw = localStorage.getItem('dt_student_survey_' + ident.key);
+          if (freshRaw) latest = JSON.parse(freshRaw);
+        } catch (e) {}
+        const ov = buildModal(latest ? latest.answers : null);
         ov.classList.add('open');
       });
       document.body.appendChild(btn);

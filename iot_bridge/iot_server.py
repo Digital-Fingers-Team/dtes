@@ -94,18 +94,28 @@ class DigitalTwinHandler(BaseHTTPRequestHandler):
             data = json.loads(raw)
             if not isinstance(data, dict):
                 raise ValueError("Expected JSON object")
+            sensor_keys = ("temp", "temperature", "hum", "humidity", "ldr", "light", "noise")
+            has_real_reading = any(
+                k in data and isinstance(data[k], (int, float))
+                for k in sensor_keys
+            )
             for k in ("temp", "temperature", "hum", "humidity", "ldr", "light", "noise", "buzzer"):
                 if k in data and isinstance(data[k], (int, float, type(None))):
                     STATE[k] = data[k]
-            STATE["last_seen"] = time.time()
-            # Keep HISTORY capped at 500
-            HISTORY.append({"ts": STATE["last_seen"], **{k: STATE[k] for k in ("temp","hum","ldr","noise","buzzer")}})
-            if len(HISTORY) > 500:
-                HISTORY.pop(0)
+            if has_real_reading:
+                STATE["last_seen"] = time.time()
+                # Keep HISTORY capped at 500
+                HISTORY.append({"ts": STATE["last_seen"], **{k: STATE[k] for k in ("temp", "hum", "ldr", "noise", "buzzer")}})
+                if len(HISTORY) > 500:
+                    HISTORY.pop(0)
+            cmd_to_send = STATE["buzzer_command"]
+            if cmd_to_send == "beep":
+                STATE["buzzer_command"] = "auto"
             # Return current buzzer_command so main.py can act on it
             self._send_json(200, {
                 "ok": True,
-                "buzzer_command": STATE["buzzer_command"]
+                "accepted_reading": has_real_reading,
+                "buzzer_command": cmd_to_send
             })
         except Exception as exc:
             self._send_json(400, {"error": str(exc)})

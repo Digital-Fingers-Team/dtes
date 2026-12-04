@@ -173,7 +173,7 @@
     const elem = typeof el === 'string' ? document.getElementById(el) : el;
     if (!elem) return;
     const start     = performance.now();
-    const startVal  = parseFloat(elem.textContent) || 0;
+    const startVal  = 0;
     const isDecimal = target % 1 !== 0;
 
     function step(now) {
@@ -201,10 +201,15 @@
     ].join(',');
 
     document.querySelectorAll(sel).forEach(el => {
-      const val = parseFloat(el.textContent);
-      if (!isNaN(val) && val > 0 && !el._dtCounted) {
+      if (el._dtCounted) return;
+      const raw = (el.textContent || '').trim();
+      const match = raw.match(/^(\d+(?:\.\d+)?)\s*(%|°C|°|dB|lux)?$/);
+      if (!match) return;
+      const val = parseFloat(match[1]);
+      const suffix = match[2] || '';
+      if (!isNaN(val) && val > 0) {
         el._dtCounted = true;
-        global.dtAnimateCounter(el, val, 1100);
+        global.dtAnimateCounter(el, val, 1100, suffix);
       }
     });
   }

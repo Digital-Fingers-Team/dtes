@@ -492,7 +492,7 @@
         }
       }
     </style>
-    <script src="core.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -661,7 +661,7 @@
             </div>
             <button
               class="cancel-btn"
-              onclick="window.location.href='index.html'"
+              onclick="localStorage.removeItem('currentUser');window.location.href='login.html';"
               style="padding: 10px 20px"
             >
               <i class="fas fa-sign-out-alt"></i>
@@ -823,7 +823,6 @@
       </div>
     </div>
 
-    
     <script>
       const translations = {
         ar: {
@@ -1153,9 +1152,9 @@
         attributeFilter: ["class"],
       });
     </script>
-
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
 <script src="db.js"></script>
+  <script src="core.js"></script>
 </body>
 </html>
 

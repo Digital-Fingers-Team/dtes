@@ -918,7 +918,7 @@
         }
       }
     </style>
-    <script src="core.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1014,7 +1014,7 @@
               </a>
             </li>
             <li class="menu-item">
-              <a href="index.html">
+              <a href="login.html" onclick="event.preventDefault();localStorage.removeItem(\'currentUser\');window.location.href=\'login.html\';">
                 <i class="fas fa-sign-out-alt"></i>
                 <span>تسجيل الخروج</span>
               </a>
@@ -1050,7 +1050,7 @@
             </button>
             <button
               class="logout-btn"
-              onclick="window.location.href='index.html'"
+              onclick="localStorage.removeItem('currentUser');window.location.href='login.html';"
             >
               <i class="fas fa-sign-out-alt"></i>
               <span>تسجيل الخروج</span>
@@ -1431,10 +1431,9 @@
         </div>
       </div>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
     <script src="db.js"></script>
-    
+  <script src="core.js"></script>
     <script>
       // تهيئة قاعدة البيانات (نفس قاعدة بيانات ولي الأمر)
       let paymentsDB;
@@ -2463,7 +2462,6 @@
         }
       }
     </script>
-
 <script>if(typeof window.requireAuth==='function'){window.requireAuth(['admin']);}</script>
 </body>
 </html>
